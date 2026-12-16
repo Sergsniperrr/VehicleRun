@@ -9,7 +9,7 @@ namespace _Project.Features.Ads
         private readonly IAdvertisingService _advertising;
         private readonly EconomyConfig _economy;
 
-        private float _secondsSinceAd;
+        private float _secondsSinceInterstitial;
 
         public AdPresenter(IAdvertisingService advertising, EconomyConfig economy)
         {
@@ -17,7 +17,7 @@ namespace _Project.Features.Ads
             _economy = economy ?? throw new ArgumentNullException(nameof(economy));
         }
 
-        public bool IsInterstitialReady => _secondsSinceAd >= _economy.InterstitialCooldownSeconds;
+        public bool IsInterstitialReady => _secondsSinceInterstitial >= _economy.InterstitialCooldownSeconds;
 
         public void Advance(float deltaTime)
         {
@@ -26,12 +26,11 @@ namespace _Project.Features.Ads
                 throw new ArgumentOutOfRangeException(nameof(deltaTime));
             }
 
-            _secondsSinceAd = Math.Min(_economy.InterstitialCooldownSeconds, _secondsSinceAd + deltaTime);
+            _secondsSinceInterstitial = Math.Min(_economy.InterstitialCooldownSeconds, _secondsSinceInterstitial + deltaTime);
         }
 
         public void ShowRewarded(string rewardId, Action rewarded, Action closed)
         {
-            _secondsSinceAd = 0f;
             _advertising.ShowRewarded(rewardId, rewarded, closed);
         }
 
@@ -42,7 +41,7 @@ namespace _Project.Features.Ads
                 return false;
             }
 
-            _secondsSinceAd = 0f;
+            _secondsSinceInterstitial = 0f;
             _advertising.ShowInterstitial();
 
             return true;

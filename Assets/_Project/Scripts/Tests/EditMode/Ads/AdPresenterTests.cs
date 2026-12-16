@@ -59,7 +59,7 @@ namespace _Project.Tests.EditMode.Ads
         }
 
         [Test]
-        public void RewardedResetsSharedCooldown()
+        public void RewardedKeepsInterstitialCooldown()
         {
             _presenter.Advance(Cooldown);
 
@@ -67,7 +67,16 @@ namespace _Project.Tests.EditMode.Ads
             bool interstitialShown = _presenter.TryShowInterstitial();
 
             Assert.That(_advertising.RewardedCount, Is.EqualTo(1));
-            Assert.That(interstitialShown, Is.False);
+            Assert.That(interstitialShown, Is.True);
+        }
+
+        [Test]
+        public void RewardedDoesNotMakeInterstitialReadyEarly()
+        {
+            _presenter.ShowRewarded("test", () => { }, null);
+
+            Assert.That(_presenter.IsInterstitialReady, Is.False);
+            Assert.That(_presenter.TryShowInterstitial(), Is.False);
         }
 
         [Test]
