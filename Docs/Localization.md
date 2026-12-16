@@ -53,7 +53,7 @@ builder.Register<JTLLocalizationService>(Lifetime.Singleton).As<ILocalizationSer
 
 Другая толщина делается той же командой с другим `wght`, от 200 до 1000.
 
-**Шрифты референса** (11.11.2026, указание владельца). Из выгрузки `E:\AndroidGames\Vehicle\Unpacked` взяты два шрифта интерфейса Merge Dinosaurs:
+**Шрифты референса** (11.11.2026, указание владельца). Из выгрузки `D:\AndroidGames\Vehicle\Unpacked` взяты два шрифта интерфейса Merge Dinosaurs:
 
 | Шрифт | Где лежит | Что в нём | Лицензия |
 |---|---|---|---|

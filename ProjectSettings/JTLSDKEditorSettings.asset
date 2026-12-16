@@ -52,8 +52,8 @@ MonoBehaviour:
   _mobilePixelRatioMode: 0
   _mobilePixelRatio: 1
   _buildOutput: 1
-  _buildPath: E:/Builds/VehicleMerge
+  _buildPath: D:/Build/VehicleMerge
   _buildNamePattern: '{product}_{configuration}_b{build}'
-  _buildNumber: 11
+  _buildNumber: 12
   _developmentBuild: 0
   _openFolderAfterBuild: 1
