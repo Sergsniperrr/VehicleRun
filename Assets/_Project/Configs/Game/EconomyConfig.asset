@@ -25,7 +25,7 @@ MonoBehaviour:
   _isBoxPriceGrowthLimited: 0
   _boxPriceGrowthPurchaseLimit: 20
   _freeBoxIntervalSeconds: 20
-  _rewardAdCooldownSeconds: 180
+  _rewardAdCooldownSeconds: 120
   _interstitialCooldownSeconds: 100
   _rewardAdDiscountPercent: 50
   _offlineMinAwaySeconds: 60
