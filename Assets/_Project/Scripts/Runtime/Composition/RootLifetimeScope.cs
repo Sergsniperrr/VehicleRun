@@ -61,6 +61,7 @@ namespace _Project.Composition
         private void RegisterPlatform(IContainerBuilder builder)
         {
             builder.Register<JTLSDKInitializer>(Lifetime.Singleton).As<IPlatformInitializer>();
+            builder.Register<JTLPlayerAccount>(Lifetime.Singleton).As<IPlayerAccount>();
             builder.Register<JTLAnalyticsService>(Lifetime.Singleton).As<IAnalyticsService>();
             builder.Register<JTLLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
             builder.Register<JTLLeaderboardService>(Lifetime.Singleton).As<ILeaderboardService>();

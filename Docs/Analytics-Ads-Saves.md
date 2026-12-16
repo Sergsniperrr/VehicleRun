@@ -364,7 +364,15 @@ public interface ILeaderboardService
 
 Счёт шлёт `LeaderboardScoreSubmitter` (`Features/Leaderboards`): раз в 30 секунд активного времени и при открытии окна, только если `TotalEarned` вырос. UI — `LeaderboardWindow` ([Gameplay.md](Gameplay.md), раздел 13).
 
-**Лидерборд `total_coins` нужно объявить** в окне JTL SDK, раздел Leaderboards, иначе `SetScore` и `Load` работать не будут. SDK генерирует класс `LeaderboardIds` в `Assets/Scripts/Generated/`, но он попадает в `Assembly-CSharp`, а наши сборки его не видят, поэтому id хранится константой в `JTLLeaderboardService`.
+**Лидерборд объявлен** в окне JTL SDK, раздел Leaderboards (16.12.2026): игровой id `total_coins`, в колонке Яндекса — техническое имя из консоли площадки `MaxMoneyLeaders`. `LeaderboardsService.ResolvePlatformId` подменяет игровой id именем площадки, поэтому в коде остаётся нейтральный `total_coins`. Без этой записи SDK отправил бы на Яндекс сам `total_coins`, такого лидерборда в консоли нет. У YouTube Playables лидерборд один и id ему не нужен. SDK генерирует класс `LeaderboardIds` в `Assets/Scripts/Generated/`, но он попадает в `Assembly-CSharp`, а наши сборки его не видят, поэтому id хранится константой в `JTLLeaderboardService`.
+
+Настройки лидерборда в консоли Яндекс Игр: название «Richest players», тип результата «Число», лучший результат — больше очков, точность 0. Переключатель «Основной лидерборд» выключен, то есть на карточке игры в каталоге лидерборд не показывается.
+
+**Счёт уходит только у авторизованного игрока.** `LeaderboardsService.SetScore` у неавторизованного складывает счёт в `_deferredScores` и отправляет его, когда игрок авторизуется (событие `Authorized`). Поэтому окно лидерборда просит игрока войти (16.12.2026, решение владельца).
+
+`IPlayerAccount` (`Core/Platform`) даёт три члена: `IsSupported`, `IsAuthorized` и `AuthorizeAsync`. Реализация `JTLPlayerAccount` (`Infrastructure/JTL`) оборачивает `JTLSDK.Player`, колбэк `Authorize` превращается в `UniTask` через `UniTaskCompletionSource`. Регистрация — в `RootLifetimeScope.RegisterPlatform`.
+
+`LeaderboardWindow` при открытии проверяет `IsSupported && IsAuthorized == false`: если так, вместо таблицы показывается текст `popup.leaderboard.signInHint` и зелёная кнопка «Войти» (`SignInButton` в сцене, подпись по ключу `popup.leaderboard.signIn` через `LocalizedText`). Нажатие зовёт `AuthorizeAsync`, на время запроса кнопка недоступна. При успехе кнопка прячется, счёт отправляется и грузится таблица; при отказе окно остаётся с кнопкой, и игрок может попробовать снова. Там, где модуль игрока не поддерживается (`IsSupported == false`), запроса нет и таблица грузится сразу.
 
 ---
 

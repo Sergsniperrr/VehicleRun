@@ -20,7 +20,11 @@ MonoBehaviour:
   _supportedLanguages: 0000000001000000
   _languageReplacements: []
   _products: []
-  _leaderboards: []
+  _leaderboards:
+  - _id: total_coins
+    _platformIds:
+    - _platform: 1
+      _id: MaxMoneyLeaders
   _flags: []
   _usePrototypesInEditor: 1
   _pauseTimeScale: 1

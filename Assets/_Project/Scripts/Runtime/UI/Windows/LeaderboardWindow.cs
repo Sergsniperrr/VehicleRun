@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Threading;
 using _Project.Core.Leaderboards;
 using _Project.Core.Localization;
+using _Project.Core.Platform;
 using _Project.Features.Economy;
 using _Project.Features.Leaderboards;
 using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using VContainer;
 using VContainer.Unity;
 
@@ -18,14 +20,17 @@ namespace _Project.UI.Windows
         private const string LoadingKey = "popup.leaderboard.loading";
         private const string EmptyKey = "popup.leaderboard.empty";
         private const string AnonymousKey = "popup.leaderboard.anonymous";
+        private const string SignInHintKey = "popup.leaderboard.signInHint";
 
         private readonly List<LeaderboardRowView> _rows = new List<LeaderboardRowView>();
 
         [SerializeField] private LeaderboardRowView _rowPrefab;
         [SerializeField] private RectTransform _rowsRoot;
         [SerializeField] private TMP_Text _status;
+        [SerializeField] private Button _signInButton;
 
         private ILeaderboardService _leaderboard;
+        private IPlayerAccount _playerAccount;
         private LeaderboardScoreSubmitter _submitter;
         private CoinsFormatter _formatter;
         private ILocalizationService _localization;
@@ -37,17 +42,20 @@ namespace _Project.UI.Windows
         {
             base.Awake();
             CollectDesignRows();
+            _signInButton.onClick.AddListener(OnSignInClicked);
         }
 
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            _signInButton.onClick.RemoveListener(OnSignInClicked);
             CancelLoading();
         }
 
         [Inject]
         public void Construct(
             ILeaderboardService leaderboard,
+            IPlayerAccount playerAccount,
             LeaderboardScoreSubmitter submitter,
             CoinsFormatter formatter,
             ILocalizationService localization,
@@ -55,6 +63,7 @@ namespace _Project.UI.Windows
             IObjectResolver resolver)
         {
             _leaderboard = leaderboard ?? throw new ArgumentNullException(nameof(leaderboard));
+            _playerAccount = playerAccount ?? throw new ArgumentNullException(nameof(playerAccount));
             _submitter = submitter ?? throw new ArgumentNullException(nameof(submitter));
             _formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
             _localization = localization ?? throw new ArgumentNullException(nameof(localization));
@@ -65,10 +74,9 @@ namespace _Project.UI.Windows
         public override void Show()
         {
             base.Show();
-            _submitter.Submit();
             CancelLoading();
             _loading = new CancellationTokenSource();
-            LoadRowsAsync(_loading.Token).Forget();
+            ShowContentAsync(_loading.Token).Forget();
         }
 
         public override void Hide()
@@ -77,7 +85,65 @@ namespace _Project.UI.Windows
             base.Hide();
         }
 
-        private async UniTaskVoid LoadRowsAsync(CancellationToken cancellationToken)
+        private async UniTask ShowContentAsync(CancellationToken cancellationToken)
+        {
+            if (NeedsAuthorization())
+            {
+                ShowSignIn();
+
+                return;
+            }
+
+            HideSignIn();
+            _submitter.Submit();
+            await LoadRowsAsync(cancellationToken);
+        }
+
+        private async UniTask AuthorizeAsync(CancellationToken cancellationToken)
+        {
+            _signInButton.interactable = false;
+            bool authorized;
+
+            try
+            {
+                authorized = await _playerAccount.AuthorizeAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            _signInButton.interactable = true;
+
+            if (authorized == false)
+            {
+                return;
+            }
+
+            HideSignIn();
+            _submitter.Submit();
+            await LoadRowsAsync(cancellationToken);
+        }
+
+        private bool NeedsAuthorization()
+        {
+            return _playerAccount.IsSupported && _playerAccount.IsAuthorized == false;
+        }
+
+        private void ShowSignIn()
+        {
+            HideRows();
+            ShowStatus(SignInHintKey);
+            _signInButton.interactable = true;
+            _signInButton.gameObject.SetActive(true);
+        }
+
+        private void HideSignIn()
+        {
+            _signInButton.gameObject.SetActive(false);
+        }
+
+        private async UniTask LoadRowsAsync(CancellationToken cancellationToken)
         {
             HideRows();
             ShowStatus(LoadingKey);
@@ -189,6 +255,13 @@ namespace _Project.UI.Windows
             _loading.Cancel();
             _loading.Dispose();
             _loading = null;
+        }
+
+        private void OnSignInClicked()
+        {
+            CancelLoading();
+            _loading = new CancellationTokenSource();
+            AuthorizeAsync(_loading.Token).Forget();
         }
     }
 }
