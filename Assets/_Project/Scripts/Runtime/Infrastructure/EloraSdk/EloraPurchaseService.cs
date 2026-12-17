@@ -3,12 +3,12 @@ using System.Threading;
 using _Project.Core.Platform;
 using _Project.Core.Purchasing;
 using Cysharp.Threading.Tasks;
-using JTLStudio.SDK;
+using Elora.SDK;
 using VContainer.Unity;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLPurchaseService : IPurchaseService, IStartable, IDisposable
+    public class EloraPurchaseService : IPurchaseService, IStartable, IDisposable
     {
         private const string NoAdsProductId = "no_ads";
         private const string NoAdsOwnedKey = "no_ads.owned";
@@ -16,7 +16,7 @@ namespace _Project.Infrastructure.JTL
         private readonly IPlatformInitializer _platformInitializer;
         private readonly CancellationTokenSource _lifetimeCancellation = new CancellationTokenSource();
 
-        public JTLPurchaseService(IPlatformInitializer platformInitializer)
+        public EloraPurchaseService(IPlatformInitializer platformInitializer)
         {
             _platformInitializer = platformInitializer ?? throw new ArgumentNullException(nameof(platformInitializer));
         }
@@ -24,14 +24,14 @@ namespace _Project.Infrastructure.JTL
         public event Action Changed;
 
         public bool AdsDisabled =>
-            JTLSDK.Data.GetBool(NoAdsOwnedKey) ||
-            JTLSDK.Payments.IsAlreadyPurchased(NoAdsProductId);
+            EloraSDK.Data.GetBool(NoAdsOwnedKey) ||
+            EloraSDK.Payments.IsAlreadyPurchased(NoAdsProductId);
 
         public string RemoveAdsPrice
         {
             get
             {
-                ProductData data = JTLSDK.Payments.GetProductData(NoAdsProductId);
+                ProductData data = EloraSDK.Payments.GetProductData(NoAdsProductId);
                 return data.IsValid ? data.Formatted : string.Empty;
             }
         }
@@ -49,24 +49,24 @@ namespace _Project.Infrastructure.JTL
 
         public void BuyRemoveAds()
         {
-            JTLSDK.Payments.Purchase(NoAdsProductId, GrantRemoveAds);
+            EloraSDK.Payments.Purchase(NoAdsProductId, GrantRemoveAds);
         }
 
         private async UniTaskVoid RestorePurchasesWhenReady(CancellationToken cancellationToken)
         {
             await _platformInitializer.InitializeAsync(cancellationToken);
 
-            if (JTLSDK.Payments.IsSupported == false)
+            if (EloraSDK.Payments.IsSupported == false)
             {
                 return;
             }
 
-            JTLSDK.Payments.RestorePurchases(OnRestoreData);
+            EloraSDK.Payments.RestorePurchases(OnRestoreData);
         }
 
         private void GrantRemoveAds()
         {
-            JTLSDK.Data.SetBool(NoAdsOwnedKey, true);
+            EloraSDK.Data.SetBool(NoAdsOwnedKey, true);
             Changed?.Invoke();
         }
 

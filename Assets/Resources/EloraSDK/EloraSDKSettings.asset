@@ -10,23 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24bf2c7f17d2d413f80ceea92c37cc9c, type: 3}
-  m_Name: JTLSDKSettings
+  m_Name: EloraSDKSettings
   m_EditorClassIdentifier: 
-  _activeConfiguration: {fileID: 11400000, guid: bccc385b5249c3a459c147c22c310623, type: 2}
+  _activeConfiguration: {fileID: 11400000, guid: 83256ac46dea53d4aa5e225ad96cbbf1, type: 2}
   _initializationTimeoutSeconds: 15
   _autosaveDelaySeconds: 2
   _logLevel: 3
   _defaultLanguage: 0
   _supportedLanguages: 0000000001000000
   _languageReplacements: []
-  _products: []
+  _products:
+  - _id: no_ads
+    _type: 0
+    _platformIds: []
+    _testPrice: 1
+    _testCurrency: YAN
   _leaderboards:
   - _id: total_coins
-    _platformIds:
-    - _platform: 1
-      _id: MaxMoneyLeaders
+    _platformIds: []
   _flags: []
-  _usePrototypesInEditor: 1
+  _useSimulationInEditor: 1
   _pauseTimeScale: 1
   _pauseAudio: 1
   _disableEventSystemOnPause: 1

@@ -1,11 +1,11 @@
 using System.Threading;
 using _Project.Core.Platform;
 using Cysharp.Threading.Tasks;
-using JTLStudio.SDK;
+using Elora.SDK;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLSDKInitializer : IPlatformInitializer
+    public class EloraSdkInitializer : IPlatformInitializer
     {
         private UniTaskCompletionSource _initialization;
 
@@ -22,12 +22,12 @@ namespace _Project.Infrastructure.JTL
 
         private void CreateSdk()
         {
-            if (JTLSDK.IsCreated == false)
+            if (EloraSDK.IsCreated == false)
             {
-                JTLSDK.Create();
+                EloraSDK.Create();
             }
 
-            JTLSDK.WhenReady(OnSdkReady);
+            EloraSDK.WhenReady(OnSdkReady);
         }
 
         private void OnSdkReady()

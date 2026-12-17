@@ -166,14 +166,14 @@ private float ToDecibels(float linearVolume)
 
 Громкость у микшера задаётся в децибелах, а не долями от нуля до единицы, поэтому значение ползунка переводят через логарифм. Если передать напрямую, половина ползунка на слух окажется почти тишиной. Константа `MinLinearVolume` нужна, чтобы не брать логарифм от нуля.
 
-- **Состояние и сохранение.** `AudioVolumeSettings` (`Features/Settings`) держит две громкости 0..1 (по умолчанию 1), клэмпит их, применяет к микшеру через `IAudioMixerControl` и сохраняет при каждом изменении. Как entry point (`IInitializable`) при старте сцены `Game` он грузит сохранённое и применяет. Сохранение — отдельное хранилище `ISettingsStorage` (`Core/Save`) и `JTLSettingsStorage` (`Infrastructure/JTL`): DTO `SettingsSave` под ключом `settings.audio` в `JTLSDK.Data`, запись неважная (`important: false`), SDK сбрасывает её на площадку при выходе. Это отдельный от `GameSave` ключ с префиксом области `settings.`.
-- **Регистрация.** `JTLSettingsStorage` — в `RootLifetimeScope`, микшер (serialized поле `_audioMixer` у `GameLifetimeScope`), `AudioMixerControl` и `AudioVolumeSettings` — в `GameLifetimeScope.RegisterAudio`.
+- **Состояние и сохранение.** `AudioVolumeSettings` (`Features/Settings`) держит две громкости 0..1 (по умолчанию 1), клэмпит их, применяет к микшеру через `IAudioMixerControl` и сохраняет при каждом изменении. Как entry point (`IInitializable`) при старте сцены `Game` он грузит сохранённое и применяет. Сохранение — отдельное хранилище `ISettingsStorage` (`Core/Save`) и `EloraSettingsStorage` (`Infrastructure/EloraSdk`): DTO `SettingsSave` под ключом `settings.audio` в `EloraSDK.Data`, запись неважная (`important: false`), SDK сбрасывает её на площадку при выходе. Это отдельный от `GameSave` ключ с префиксом области `settings.`.
+- **Регистрация.** `EloraSettingsStorage` — в `RootLifetimeScope`, микшер (serialized поле `_audioMixer` у `GameLifetimeScope`), `AudioMixerControl` и `AudioVolumeSettings` — в `GameLifetimeScope.RegisterAudio`.
 
 Слайдер «Музыка» регулирует фоновую музыку (раздел 3), слайдер «Эффекты» — звуки игры из раздела 7: все они идут через группу `SFX`.
 
-Общую громкость игры и тишину своего меню паузы по-прежнему задавайте через `JTLSDK.Audio.Volume` и `JTLSDK.Audio.Paused` (ниже), а ползунки `Music` и `SFX` оставьте микшеру.
+Общую громкость игры и тишину своего меню паузы по-прежнему задавайте через `EloraSDK.Audio.Volume` и `EloraSDK.Audio.Paused` (ниже), а ползунки `Music` и `SFX` оставьте микшеру.
 
-Микшер и `AudioListener` это разные уровни. `AudioListener.volume` и `AudioListener.pause` принадлежат JTL SDK: на время рекламы, оплаты и паузы площадки он глушит звук, а потом возвращает значения игры. Прямая запись в них перезапишется при следующей паузе. Общую громкость игры и тишину своего меню паузы задавайте через `JTLSDK.Audio.Volume` и `JTLSDK.Audio.Paused`, заведя для этого методы в `IAudioService`, а ползунки `Music` и `SFX` оставьте микшеру.
+Микшер и `AudioListener` это разные уровни. `AudioListener.volume` и `AudioListener.pause` принадлежат Elora SDK: на время рекламы, оплаты и паузы площадки он глушит звук, а потом возвращает значения игры. Прямая запись в них перезапишется при следующей паузе. Общую громкость игры и тишину своего меню паузы задавайте через `EloraSDK.Audio.Volume` и `EloraSDK.Audio.Paused`, заведя для этого методы в `IAudioService`, а ползунки `Music` и `SFX` оставьте микшеру.
 
 ---
 

@@ -172,7 +172,7 @@ PlayerSettings:
     tvOS: 0
   overrideDefaultApplicationIdentifier: 0
   AndroidBundleVersionCode: 1
-  AndroidMinSdkVersion: 22
+  AndroidMinSdkVersion: 24
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1
   aotOptions: 
@@ -646,7 +646,7 @@ PlayerSettings:
   webGLDebugSymbols: 0
   webGLEmscriptenArgs: 
   webGLModulesDirectory: 
-  webGLTemplate: PROJECT:JTLSDK
+  webGLTemplate: APPLICATION:Default
   webGLAnalyzeBuildSize: 0
   webGLUseEmbeddedResources: 0
   webGLCompressionFormat: 0
@@ -662,7 +662,7 @@ PlayerSettings:
   webGLMemoryGeometricGrowthCap: 96
   webGLPowerPreference: 2
   scriptingDefineSymbols:
-    Android: DOTWEEN;DOTWEEN_TEXTMESHPRO
+    Android: DOTWEEN;DOTWEEN_TEXTMESHPRO;ELORASDK_RUSTORE
     EmbeddedLinux: DOTWEEN;DOTWEEN_TEXTMESHPRO
     GameCoreScarlett: DOTWEEN;DOTWEEN_TEXTMESHPRO
     GameCoreXboxOne: DOTWEEN;DOTWEEN_TEXTMESHPRO
@@ -674,7 +674,7 @@ PlayerSettings:
     Stadia: DOTWEEN;DOTWEEN_TEXTMESHPRO
     Standalone: DOTWEEN;DOTWEEN_TEXTMESHPRO;ODIN_INSPECTOR;ODIN_INSPECTOR_3;ODIN_INSPECTOR_3_1;ODIN_INSPECTOR_3_2;ODIN_INSPECTOR_3_3
     VisionOS: DOTWEEN;DOTWEEN_TEXTMESHPRO
-    WebGL: DOTWEEN;DOTWEEN_TEXTMESHPRO;ODIN_INSPECTOR;ODIN_INSPECTOR_3;ODIN_INSPECTOR_3_1;ODIN_INSPECTOR_3_2;ODIN_INSPECTOR_3_3;JTLSDK_YANDEX_GAMES
+    WebGL: DOTWEEN;DOTWEEN_TEXTMESHPRO;ODIN_INSPECTOR;ODIN_INSPECTOR_3;ODIN_INSPECTOR_3_1;ODIN_INSPECTOR_3_2;ODIN_INSPECTOR_3_3
     Windows Store Apps: DOTWEEN;DOTWEEN_TEXTMESHPRO
     XboxOne: DOTWEEN;DOTWEEN_TEXTMESHPRO
     iPhone: DOTWEEN;DOTWEEN_TEXTMESHPRO

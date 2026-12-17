@@ -11,9 +11,8 @@ using _Project.Core.Save;
 using _Project.Core.SceneManagement;
 using _Project.Core.StateMachine;
 using _Project.Core.Time;
-using _Project.Infrastructure.Analytics;
 using _Project.Infrastructure.Audio;
-using _Project.Infrastructure.JTL;
+using _Project.Infrastructure.EloraSdk;
 using _Project.Infrastructure.Leaderboards;
 using _Project.Infrastructure.Randomness;
 using _Project.Infrastructure.SceneManagement;
@@ -29,13 +28,11 @@ namespace _Project.Composition
     {
         [SerializeField] private LocalizationConfig _localizationConfig;
         [SerializeField] private AudioAsset _gameplayMusic;
-        [SerializeField] private string _yandexMetricaCounterId;
 
         protected override void Configure(IContainerBuilder builder)
         {
             RegisterConfigs(builder);
             RegisterServices(builder);
-            RegisterAnalytics(builder);
             RegisterPlatform(builder);
             RegisterStorage(builder);
             RegisterStateMachine(builder);
@@ -49,24 +46,19 @@ namespace _Project.Composition
 
         private void RegisterStorage(IContainerBuilder builder)
         {
-            builder.Register<JTLProgressStorage>(Lifetime.Singleton).As<IProgressStorage>();
-            builder.Register<JTLSettingsStorage>(Lifetime.Singleton).As<ISettingsStorage>();
-        }
-
-        private void RegisterAnalytics(IContainerBuilder builder)
-        {
-            builder.RegisterEntryPoint<YandexMetrica>().AsSelf().WithParameter(_yandexMetricaCounterId);
+            builder.Register<EloraProgressStorage>(Lifetime.Singleton).As<IProgressStorage>();
+            builder.Register<EloraSettingsStorage>(Lifetime.Singleton).As<ISettingsStorage>();
         }
 
         private void RegisterPlatform(IContainerBuilder builder)
         {
-            builder.Register<JTLSDKInitializer>(Lifetime.Singleton).As<IPlatformInitializer>();
-            builder.Register<JTLPlayerAccount>(Lifetime.Singleton).As<IPlayerAccount>();
-            builder.Register<JTLAnalyticsService>(Lifetime.Singleton).As<IAnalyticsService>();
-            builder.Register<JTLLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
-            builder.Register<JTLLeaderboardService>(Lifetime.Singleton).As<ILeaderboardService>();
-            builder.RegisterEntryPoint<JTLPurchaseService>().As<IPurchaseService>();
-            builder.RegisterEntryPoint<JTLAdvertisingService>().As<IAdvertisingService>();
+            builder.Register<EloraSdkInitializer>(Lifetime.Singleton).As<IPlatformInitializer>();
+            builder.Register<EloraPlayerAccount>(Lifetime.Singleton).As<IPlayerAccount>();
+            builder.Register<EloraAnalyticsService>(Lifetime.Singleton).As<IAnalyticsService>();
+            builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
+            builder.Register<EloraLeaderboardService>(Lifetime.Singleton).As<ILeaderboardService>();
+            builder.RegisterEntryPoint<EloraPurchaseService>().As<IPurchaseService>();
+            builder.RegisterEntryPoint<EloraAdvertisingService>().As<IAdvertisingService>();
         }
 
         private void RegisterServices(IContainerBuilder builder)

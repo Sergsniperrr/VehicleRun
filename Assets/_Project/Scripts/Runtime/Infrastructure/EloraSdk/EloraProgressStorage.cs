@@ -1,10 +1,10 @@
 using System;
 using _Project.Core.Save;
-using JTLStudio.SDK;
+using Elora.SDK;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLProgressStorage : IProgressStorage
+    public class EloraProgressStorage : IProgressStorage
     {
         private const string StateKey = "progress.state";
         private const string BackupKey = "progress.backup";
@@ -13,7 +13,7 @@ namespace _Project.Infrastructure.JTL
 
         public bool TryReadState(out GameSave save)
         {
-            _isStateReadFromFailedLoad = JTLSDK.Data.LoadState == DataState.Failed;
+            _isStateReadFromFailedLoad = EloraSDK.Data.LoadState == DataState.Failed;
 
             return TryRead(StateKey, out save);
         }
@@ -35,7 +35,7 @@ namespace _Project.Infrastructure.JTL
 
         private bool TryRead(string key, out GameSave save)
         {
-            save = JTLSDK.Data.GetObject<GameSave>(key);
+            save = EloraSDK.Data.GetObject<GameSave>(key);
 
             return save != null;
         }
@@ -52,7 +52,7 @@ namespace _Project.Infrastructure.JTL
                 return;
             }
 
-            JTLSDK.Data.SetObject(key, save, isImportant);
+            EloraSDK.Data.SetObject(key, save, isImportant);
         }
     }
 }

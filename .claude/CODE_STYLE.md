@@ -243,13 +243,13 @@ public async UniTask LoadLevelAsync(int levelIndex, CancellationToken cancellati
 }
 ```
 
-## Платформенный SDK стиль (JTL SDK)
+## Платформенный SDK стиль (Elora SDK)
 
-- Прямые вызовы платформенного SDK держать в infrastructure adapter (`Infrastructure/JTL`); UI и gameplay работают через интерфейсы `Core` (`IAdvertisingService`, `IPurchaseService`, `IAnalyticsService`, `ILocalizationService`, интерфейсы хранилищ).
-- Прямые `JTLSDK.*` в UI/gameplay — технический долг: при доработке такого файла уносим вызов за контракт `Core`, а не копируем паттерн.
-- Не размазывать платформенные `using` (`JTLStudio.SDK`) по проекту.
+- Прямые вызовы платформенного SDK держать в infrastructure adapter (`Infrastructure/EloraSdk`); UI и gameplay работают через интерфейсы `Core` (`IAdvertisingService`, `IPurchaseService`, `IAnalyticsService`, `ILocalizationService`, интерфейсы хранилищ).
+- Прямые `EloraSDK.*` в UI/gameplay — технический долг: при доработке такого файла уносим вызов за контракт `Core`, а не копируем паттерн.
+- Не размазывать платформенные `using` (`Elora.SDK`) по проекту.
 - Реклама и платежи вызываются из понятного flow, а не из случайных кнопок; паузу и mute на время рекламы и оплаты ставит сам SDK, игра не пишет в `Time.timeScale` и `AudioListener`.
-- Детали API JTL SDK — в [документации](https://meepifiev.github.io/com.jtlstudio.sdk/) и [llms.txt](https://meepifiev.github.io/com.jtlstudio.sdk/llms.txt); не угадывать сигнатуры, сверяться с документацией.
+- Детали API Elora SDK — в [документации](https://meepifiev.github.io/elora-sdk/) и [llms.txt](https://meepifiev.github.io/elora-sdk/llms.txt); не угадывать сигнатуры, сверяться с документацией.
 
 ## Odin (Sirenix) стиль
 

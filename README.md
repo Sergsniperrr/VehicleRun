@@ -1,6 +1,6 @@
 # UnityTemplate: устройство шаблона
 
-Заготовка Unity-проекта под WebGL для площадок, подключённых через JTL SDK (Яндекс Игры, YouTube Playables). В шаблоне готовы контейнер зависимостей, конечный автомат запуска, загрузка сцен и платформенные сервисы. Игрового кода нет: он пишется в сборках `Features` и `UI`.
+Заготовка Unity-проекта под WebGL для площадок, подключённых через Elora SDK (Яндекс Игры, YouTube Playables). В шаблоне готовы контейнер зависимостей, конечный автомат запуска, загрузка сцен и платформенные сервисы. Игрового кода нет: он пишется в сборках `Features` и `UI`.
 
 Unity 2022.3.62f2 (LTS), цель сборки WebGL, 2D-проект на Built-in Render Pipeline.
 
@@ -21,7 +21,7 @@ Unity 2022.3.62f2 (LTS), цель сборки WebGL, 2D-проект на Built
 |---|---|---|---|
 | VContainer | 1.19.0 | контейнер зависимостей, композиция | [vcontainer.hadashikick.jp](https://vcontainer.hadashikick.jp) |
 | UniTask | 2.5.11 | async/await без аллокаций | [github.com/Cysharp/UniTask](https://github.com/Cysharp/UniTask) |
-| JTL SDK | 1.7.2 | реклама, покупки, сохранения, язык, пауза, игровые события площадки; свой WebGL-шаблон с экраном загрузки | [meepifiev.github.io/com.jtlstudio.sdk](https://meepifiev.github.io/com.jtlstudio.sdk/) |
+| Elora SDK | 1.7.2 | реклама, покупки, сохранения, язык, пауза, игровые события площадки; свой WebGL-шаблон с экраном загрузки | [meepifiev.github.io/com.elora.sdk](https://meepifiev.github.io/elora-sdk/) |
 | Яндекс.Метрика | jslib | свои события в WebGL-сборке | [yandex.com/support/metrica](https://yandex.com/support/metrica/) |
 | 2D (`com.unity.feature.2d`) | 2.0.1 | спрайты, Sprite Atlas, Tilemap, Sprite Shape, 2D Animation, импорт PSD и Aseprite, Pixel Perfect | [docs.unity3d.com](https://docs.unity3d.com/2022.3/Documentation/Manual/2DFeature.html) |
 | TextMeshPro | 3.0.7 | текст, TMP Essentials импортированы | [docs.unity3d.com](https://docs.unity3d.com/Packages/com.unity.textmeshpro@3.0/manual/index.html) |
@@ -31,7 +31,7 @@ Unity 2022.3.62f2 (LTS), цель сборки WebGL, 2D-проект на Built
 | SceneSwitcher Pro | 1.x | переключение сцен из тулбара редактора | [Asset Store](https://assetstore.unity.com/packages/tools/gui/scene-switcher-pro-313355) |
 | MCP for Unity (CoplayDev) | git, ветка main | управление открытым редактором из AI-агента | [github.com/CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) |
 
-Наши системы: Audio (`Core/Audio` + `Infrastructure/Audio`), Analytics (`Core/Analytics` + `Infrastructure/JTL`, репортеры Яндекс.Метрика и JTL SDK), FSM (`Core/StateMachine` + `Composition/Startup`).
+Наши системы: Audio (`Core/Audio` + `Infrastructure/Audio`), Analytics (`Core/Analytics` + `Infrastructure/EloraSdk`, репортеры Яндекс.Метрика и Elora SDK), FSM (`Core/StateMachine` + `Composition/Startup`).
 
 ---
 
@@ -54,27 +54,27 @@ Assets/
 │       ├── Tests/EditMode/            сборка _Project.Tests.EditMode
 │       └── Runtime/
 │           ├── Core/                  интерфейсы и модели, не знает про SDK
-│           ├── Infrastructure/        реализации: JTL SDK, аудио, сцены, время, случайные числа, FSM
+│           ├── Infrastructure/        реализации: Elora SDK, аудио, сцены, время, случайные числа, FSM
 │           ├── Features/              игровые механики: гараж и раскладка полок, ранги и уровень игрока, монеты, поставка коробок, трасса и доход, турбо, звуки игры, настройки громкости, экземпляры, команды, сохранение прогресса; виды гаража и трассы, всплывающая надпись (Docs/Gameplay.md)
 │           ├── UI/                    интерфейс: LocalizedText; HUD: монеты, доход, уровень игрока, кнопка коробки, таймер поставки, турбо; очередь окон и окна: переработка, карточка машины, магазин, каталог, настройки, левелап, новая машина; звуки интерфейса
 │           └── Composition/           LifetimeScope, стартовые состояния, старт сцены Game
 ├── FlatKit/                           шейдеры и демо, unitypackage-файлы в git не попадают
 ├── Plugins/                           DOTween Pro, Odin Inspector, UniTask
-├── Resources/                         DOTweenSettings.asset; JTLSDK/JTLSDKSettings.asset после создания конфигурации
+├── Resources/                         DOTweenSettings.asset; EloraSDK/EloraSDKSettings.asset после создания конфигурации
 ├── SceneSwitcherPro/                  редакторская тулза
-├── Settings/                          VContainerSettings.asset; JTLSDK/Configurations, конфигурации площадок
+├── Settings/                          VContainerSettings.asset; EloraSDK/Configurations, конфигурации площадок
 ├── TextMesh Pro/                      ресурсы TMP Essentials
-└── WebGLTemplates/JTLSDK/             шаблон страницы WebGL, ставится из окна JTL SDK
+└── WebGLTemplates/EloraSDK/             шаблон страницы WebGL, ставится из окна Elora SDK
 ```
 
-Папки `JTLSDK` в `Resources`, `Settings` и `WebGLTemplates` создаёт окно JTL SDK, в свежем шаблоне их нет (см. раздел 7).
+Папки `EloraSDK` в `Resources`, `Settings` и `WebGLTemplates` создаёт окно Elora SDK, в свежем шаблоне их нет (см. раздел 7).
 
 Сборки (asmdef) и их ссылки:
 
 | Сборка | Ссылается на | Что сюда кладём |
 |---|---|---|
 | `_Project.Core` | UniTask | интерфейсы сервисов, события аналитики, модели данных, ScriptableObject-конфиги |
-| `_Project.Infrastructure` | Core, VContainer, UniTask, JTLStudio.SDK | реализации интерфейсов Core, обёртки над SDK и Unity API |
+| `_Project.Infrastructure` | Core, VContainer, UniTask, Elora.SDK | реализации интерфейсов Core, обёртки над SDK и Unity API |
 | `_Project.Features` | Core, VContainer, UniTask, Unity.TextMeshPro, UnityEngine.UI | игровые механики и виды мира рядом с ними: гараж, трасса, экономика. `UnityEngine.UI` нужен ради `EventSystem`: через него идёт ввод гаража. Тряску коробки в слоте анимирует DOTween: его `DOTween.dll` подключается автоматически, отдельной ссылки в asmdef нет |
 | `_Project.UI` | Core, Features, VContainer, UniTask, Unity.TextMeshPro, UnityEngine.UI | экраны, окна, компоненты интерфейса. Появление окон анимирует DOTween: его `DOTween.dll` подключается автоматически, отдельной ссылки в asmdef нет |
 | `_Project.Composition` | Core, Infrastructure, Features, UI, VContainer, UniTask | регистрация в контейнере, состояния запуска |
@@ -84,7 +84,7 @@ Assets/
 Правила, которые держат структуру:
 
 - интерфейс лежит в `Core`, реализация в `Infrastructure`, регистрация в `Composition`;
-- `Core` не ссылается на JTL SDK. Если интерфейсу нужен тип из SDK, заведите свой класс данных в `Core`;
+- `Core` не ссылается на Elora SDK. Если интерфейсу нужен тип из SDK, заведите свой класс данных в `Core`;
 - игровой код (`Features`, `UI`) работает только через интерфейсы из `Core`;
 - namespace повторяет путь папки: `Core/Localization` даёт `_Project.Core.Localization`, `UI/Localization` даёт `_Project.UI.Localization`.
 
@@ -129,14 +129,14 @@ protected override void Configure(IContainerBuilder builder)
 | `IRandomSource` | `UnityRandomSource` | Singleton | `RegisterServices` |
 | `IAvatarLoader` | `AvatarLoader` (аватары лидерборда по URL) | Singleton | `RegisterServices` |
 | `YandexMetrica` (сам класс) | `YandexMetrica`, номер счётчика из поля `_yandexMetricaCounterId` | EntryPoint | `RegisterAnalytics` |
-| `IPlatformInitializer` | `JTLSDKInitializer` | Singleton | `RegisterPlatform` |
-| `IAnalyticsService` | `JTLAnalyticsService` | Singleton | `RegisterPlatform` |
-| `ILocalizationService` | `JTLLocalizationService` | Singleton | `RegisterPlatform` |
-| `ILeaderboardService` | `JTLLeaderboardService` | Singleton | `RegisterPlatform` |
-| `IPurchaseService` | `JTLPurchaseService` | EntryPoint | `RegisterPlatform` |
-| `IAdvertisingService` | `JTLAdvertisingService` | EntryPoint | `RegisterPlatform` |
-| `IProgressStorage` | `JTLProgressStorage` | Singleton | `RegisterStorage` |
-| `ISettingsStorage` | `JTLSettingsStorage` | Singleton | `RegisterStorage` |
+| `IPlatformInitializer` | `EloraSdkInitializer` | Singleton | `RegisterPlatform` |
+| `IAnalyticsService` | `EloraAnalyticsService` | Singleton | `RegisterPlatform` |
+| `ILocalizationService` | `EloraLocalizationService` | Singleton | `RegisterPlatform` |
+| `ILeaderboardService` | `EloraLeaderboardService` | Singleton | `RegisterPlatform` |
+| `IPurchaseService` | `EloraPurchaseService` | EntryPoint | `RegisterPlatform` |
+| `IAdvertisingService` | `EloraAdvertisingService` | EntryPoint | `RegisterPlatform` |
+| `IProgressStorage` | `EloraProgressStorage` | Singleton | `RegisterStorage` |
+| `ISettingsStorage` | `EloraSettingsStorage` | Singleton | `RegisterStorage` |
 | `IStateFactory` | `StateFactory` | Singleton | `RegisterStateMachine` |
 | `IGameStateMachine` | `GameStateMachine` | Singleton | `RegisterStateMachine` |
 | `BootstrapState`, `LoadRunState`, `RunState` | сами классы | Transient | `RegisterStates` |
@@ -162,7 +162,7 @@ builder.RegisterEntryPoint<Bootstrapper>();
 Точка входа (`RegisterEntryPoint`) нужна классу, который должен получать `Initialize()`, `Start()`, `Tick()` или `Dispose()` от контейнера без своего MonoBehaviour. Так зарегистрированы:
 
 - `YandexMetrica`: в `Initialize()` поднимает счётчик Метрики;
-- `JTLAdvertisingService` и `JTLPurchaseService`: в `Start()` ждут SDK (реклама скрывает баннер, если куплено «без рекламы», покупки восстанавливают невыданные товары), в `Dispose()` отменяют ожидание, реклама ещё отписывается от покупок.
+- `EloraAdvertisingService` и `EloraPurchaseService`: в `Start()` ждут SDK (реклама скрывает баннер, если куплено «без рекламы», покупки восстанавливают невыданные товары), в `Dispose()` отменяют ожидание, реклама ещё отписывается от покупок.
 
 ### 3.4 Зависимости в MonoBehaviour
 
@@ -195,11 +195,11 @@ VContainer внедряет зависимости только в объект�
 |---|---|---|
 | 1 | сцена `Bootstrap` | создаётся `RootLifetimeScope` со всеми сервисами, затем `BootstrapLifetimeScope` регистрирует `Bootstrapper` |
 | 2 | `Bootstrapper.Start()` | вход в `BootstrapState` |
-| 3 | `BootstrapState` | `await IPlatformInitializer.InitializeAsync()`, внутри `JTLSDK.Create()` и ожидание `JTLSDK.WhenReady` |
+| 3 | `BootstrapState` | `await IPlatformInitializer.InitializeAsync()`, внутри `EloraSDK.Create()` и ожидание `EloraSDK.WhenReady` |
 | 4 | `LoadRunState` | `await ISceneLoader.LoadAsync(SceneId.Game)` |
 | 5 | `RunState` | `IAnalyticsService.ReportEvent(new GameReadyEvent())` и `GameplayStartedEvent`, площадка получает `GameReady` и старт геймплея. Сейв сцена `Game` загрузила раньше, при сборке своего контейнера |
 
-До `JTLSDK.Create()` любое обращение к модулям SDK бросает `InvalidOperationException`. Весь код, который живёт на сцене `Game`, запускается уже после шага 3. `InitializeAsync` можно вызывать сколько угодно раз: SDK создаётся один раз, все вызовы ждут одну и ту же готовность. Этим пользуются сервисы рекламы и покупок в своём `Start()`.
+До `EloraSDK.Create()` любое обращение к модулям SDK бросает `InvalidOperationException`. Весь код, который живёт на сцене `Game`, запускается уже после шага 3. `InitializeAsync` можно вызывать сколько угодно раз: SDK создаётся один раз, все вызовы ждут одну и ту же готовность. Этим пользуются сервисы рекламы и покупок в своём `Start()`.
 
 `WhenReady` приходит всегда: модуль, который не ответил за 15 секунд, помечается `Failed` и дальше отвечает безопасными значениями.
 
@@ -353,16 +353,16 @@ Play Mode запускайте со сцены `Bootstrap`, переключат
 
 | Интерфейс | Реализация | Где описан |
 |---|---|---|
-| `IAnalyticsService`, `IAdvertisingService`, `IPurchaseService`, `IProgressStorage` | `Infrastructure/JTL/*` | [Аналитика, реклама и сохранения](Docs/Analytics-Ads-Saves.md) |
-| `ILocalizationService` | `JTLLocalizationService` | [Локализация](Docs/Localization.md) |
+| `IAnalyticsService`, `IAdvertisingService`, `IPurchaseService`, `IProgressStorage` | `Infrastructure/EloraSdk/*` | [Аналитика, реклама и сохранения](Docs/Analytics-Ads-Saves.md) |
+| `ILocalizationService` | `EloraLocalizationService` | [Локализация](Docs/Localization.md) |
 | `IAudioService` | `AudioService` | [Звук: AudioService](Docs/Audio.md) |
 | `ISceneLoader` | `SceneLoader` | раздел 5 |
-| `IPlatformInitializer` | `JTLSDKInitializer` | раздел 4.1 |
+| `IPlatformInitializer` | `EloraSdkInitializer` | раздел 4.1 |
 | `ITimeService` | `TimeService` | ниже |
 
 `ITimeService` отдаёт `DeltaTime` и `Time` из `UnityEngine.Time`. Смысл обёртки в том, что игровая логика не зависит от статики Unity: в тестах сервис подменяется, а замедление времени делается в одном месте.
 
-`Time.timeScale`, `AudioListener.volume` и `AudioListener.pause` принадлежат JTL SDK: он останавливает игру на время рекламы, оплаты и паузы площадки, а потом возвращает значения игры. Прямая запись в них перезапишется при следующей паузе. Понадобится замедление или своё меню паузы, добавьте в `ITimeService` свойство `Scale` и реализуйте его через `JTLSDK.Time.Scale`; громкость и тишину меню так же через `JTLSDK.Audio.Volume` и `JTLSDK.Audio.Paused`.
+`Time.timeScale`, `AudioListener.volume` и `AudioListener.pause` принадлежат Elora SDK: он останавливает игру на время рекламы, оплаты и паузы площадки, а потом возвращает значения игры. Прямая запись в них перезапишется при следующей паузе. Понадобится замедление или своё меню паузы, добавьте в `ITimeService` свойство `Scale` и реализуйте его через `EloraSDK.Time.Scale`; громкость и тишину меню так же через `EloraSDK.Audio.Volume` и `EloraSDK.Audio.Paused`.
 
 ```csharp
 public class TimeService : ITimeService
@@ -391,16 +391,17 @@ public class TimeService : ITimeService
 
 2. Project Settings, Player: `Product Name`, `Company Name` (сейчас `GOLTECH STUDIO`), `Version`.
 3. Проект уже настроен под 2D (см. раздел 5). Для 3D-игры верните `Edit, Project Settings, Editor, Default Behavior Mode` в 3D, сделайте камеру на сцене `Game` перспективной, добавьте `Directional Light` и уберите пакет `com.unity.feature.2d`, если он не нужен.
-4. В Unity Hub у редактора 2022.3.62f2 должен стоять модуль WebGL Build Support.
-5. JTL SDK, окно `JTL SDK, Toolkit`:
-    - Configurations, New configuration: выберите площадку. Первая конфигурация становится активной, ставит define-символ (`JTLSDK_YANDEX_GAMES` или `JTLSDK_YOUTUBE_PLAYABLES`) и пресет Player Settings, создаёт `Resources/JTLSDK/JTLSDKSettings.asset`;
-    - Template, Install: шаблон страницы в `Assets/WebGLTemplates/JTLSDK`, там же логотип, фон и прогресс-бар;
+4. В Unity Hub у редактора 2022.3.62f2 должен стоять модуль целевой площадки: Android Build Support (с OpenJDK и Android SDK & NDK Tools) для RuStore, WebGL Build Support для веб-площадок.
+5. Elora SDK, окно `Elora SDK, Toolkit`:
+    - Configurations, New configuration: выберите площадку. Первая конфигурация становится активной, ставит define-символ (`ELORASDK_RUSTORE`, `ELORASDK_YANDEX_GAMES` и подобные) и пресет Player Settings, создаёт `Resources/EloraSDK/EloraSDKSettings.asset`;
+    - Modules: для RuStore выберите провайдеров Purchases (`RuStorePaymentsProvider`, нужны Console Application Id и Deeplink Scheme из консоли RuStore), Review и Ads (`YandexMobileAdsProvider`, по умолчанию демо-блоки Яндекса);
+    - Template, Install: только для веб-площадок, шаблон страницы в `Assets/WebGLTemplates/EloraSDK`;
     - Languages: языки проекта Russian и English, Default language English (см. [Локализация](Docs/Localization.md));
     - Purchases: товар `no_ads`, тип Non-consumable, если в игре будет покупка «без рекламы».
-6. Яндекс.Метрика: на префабе `RootLifetimeScope` впишите номер счётчика в поле `Yandex Metrica Counter Id`. Пустое поле выключает Метрику.
+6. Аналитика: сейчас `EloraAnalyticsService` только пишет события в лог. Систему аналитики для Android ещё не выбрали.
 7. Заполните `LocalizationConfig.asset`, создайте микшер и ассеты звуков.
 8. FlatKit: импортирован вариант Built-in RP. Файлы `[Render Pipeline] *.unitypackage` в git не хранятся (`.gitignore`), при необходимости берите их из Asset Store.
-9. Сборка: окно JTL SDK, раздел Build, кнопка Build Project. Красная проверка в этом разделе блокирует сборку.
+9. Сборка: окно Elora SDK, раздел Build, кнопка Build Project. Красная проверка в этом разделе блокирует сборку.
 
 Бинарные файлы (`png`, `psd`, `fbx`, `wav`, `dll`, `pdf` и другие) идут через Git LFS по правилам из `.gitattributes`. `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj`, `*.sln` в git не попадают.
 
@@ -410,7 +411,7 @@ public class TimeService : ITimeService
 
 | Инструмент | Как пользоваться |
 |---|---|
-| JTL SDK Toolkit | меню `JTL SDK, Toolkit`: конфигурации площадок, сборка, симуляция ответов площадки в редакторе, шаблон страницы, товары, языки, просмотр и очистка сейва |
+| Elora SDK Toolkit | меню `Elora SDK, Toolkit`: конфигурации площадок, сборка, симуляция ответов площадки в редакторе, шаблон страницы, товары, языки, просмотр и очистка сейва |
 | Проверка конфигов | меню `_Project, Validate Game Config`. Та же проверка запускается перед каждой сборкой и останавливает её при ошибке, см. [Docs/Configs.md](Docs/Configs.md) |
 | Симулятор баланса | меню `_Project, Balance, Run Simulation`: проигрывает сценарии ГДД 10 ботом на логике игры и пишет отчёт `Docs/Balance/SimulationReport.md`, см. [Docs/Configs.md](Docs/Configs.md), раздел 4 |
 | SceneSwitcher Pro | кнопки сцен в тулбаре редактора, список настраивается в `Assets/SceneSwitcherPro/` |
@@ -427,9 +428,9 @@ public class TimeService : ITimeService
 |---|---|
 | Запуск | Play со сцены `Bootstrap`: через секунду загружается `Game`, ошибок в консоли нет |
 | Контейнер | в иерархии в `DontDestroyOnLoad` есть объект `RootLifetimeScope` |
-| SDK | в консоли строки с префиксом `[JTL SDK]`: старт с версией и площадкой, состояние модулей. Ошибка `Settings were not found at Resources/JTLSDK/JTLSDKSettings` значит, что конфигурация ещё не создана, SDK работает без площадки |
+| SDK | в консоли строки с префиксом `[Elora SDK]`: старт с версией и площадкой, состояние модулей. Ошибка `Settings were not found at Resources/EloraSDK/EloraSDKSettings` значит, что конфигурация ещё не создана, SDK работает без площадки |
 | Компиляция | после перекомпиляции в консоли нет ошибок и предупреждений. В пустой сборке без скриптов Unity предупреждает «Assembly for Assembly Definition File ... will not be compiled», это не ошибка |
-| WebGL | собранная страница показывает экран загрузки JTL SDK, затем игру |
+| Площадка | в строке старта SDK указана активная площадка: `[Elora SDK] Elora SDK 0.0.2 starts on RuStore.` |
 
 ---
 
@@ -441,9 +442,9 @@ public class TimeService : ITimeService
 | `VContainerException: No such registration of type` при `Enter<T>` | состояние не зарегистрировано | добавьте `builder.Register<T>(Lifetime.Transient)` в `RegisterStates` |
 | `InvalidOperationException` из `SceneLoader` | имя сцены не совпадает с `SceneId` или сцены нет в Build Settings | проверьте имя файла и Build Settings |
 | `VContainerParentTypeReferenceNotFound`, сцена не стартует | у `LifetimeScope` заполнено поле `Parent` типом, которого нет на сцене | очистите поле, родитель приходит из `VContainerSettings` |
-| `InvalidOperationException: JTLSDK.Create() must run before the SDK is used.` | код обратился к `JTLSDK` раньше `IPlatformInitializer.InitializeAsync()` | вызывайте SDK только через сервисы и только со сцены `Game` или после `await InitializeAsync()` |
-| `[JTL SDK] Settings were not found at Resources/JTLSDK/JTLSDKSettings` | не создана конфигурация площадки | окно JTL SDK, Configurations, New configuration |
-| Покупка сразу уходит в ошибку | товара нет в каталоге JTL SDK | объявите его в окне JTL SDK, раздел Purchases |
+| `InvalidOperationException: EloraSDK.Create() must run before the SDK is used.` | код обратился к `EloraSDK` раньше `IPlatformInitializer.InitializeAsync()` | вызывайте SDK только через сервисы и только со сцены `Game` или после `await InitializeAsync()` |
+| `[Elora SDK] Settings were not found at Resources/EloraSDK/EloraSDKSettings` | не создана конфигурация площадки | окно Elora SDK, Configurations, New configuration |
+| Покупка сразу уходит в ошибку | товара нет в каталоге Elora SDK | объявите его в окне Elora SDK, раздел Purchases |
 | Play со сцены `Game` ничего не запускает | `Bootstrapper` живёт на сцене `Bootstrap` | стартуйте с `Bootstrap` |
 | В WebGL-сборке `VContainerException: Type does not found injectable constructor`, в Play Mode всё работает | IL2CPP вырезал конструктор: его вызывает только контейнер через рефлексию. Сборки проекта защищает `Assets/_Project/link.xml` | новую сборку (asmdef) с классами для контейнера добавьте в `link.xml` строкой `<assembly fullname="..." preserve="all" />` |
 | Ошибки компиляции после добавления папки в `Features` | скрипт ссылается на сборку, которой нет в asmdef | добавьте ссылку в `_Project.Features.asmdef` или вынесите интерфейс в `Core` |

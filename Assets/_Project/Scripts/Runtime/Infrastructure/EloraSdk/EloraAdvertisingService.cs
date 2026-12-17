@@ -4,18 +4,18 @@ using _Project.Core.Advertising;
 using _Project.Core.Platform;
 using _Project.Core.Purchasing;
 using Cysharp.Threading.Tasks;
-using JTLStudio.SDK;
+using Elora.SDK;
 using VContainer.Unity;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLAdvertisingService : IAdvertisingService, IStartable, IDisposable
+    public class EloraAdvertisingService : IAdvertisingService, IStartable, IDisposable
     {
         private readonly IPlatformInitializer _platformInitializer;
         private readonly IPurchaseService _purchases;
         private readonly CancellationTokenSource _lifetimeCancellation = new CancellationTokenSource();
 
-        public JTLAdvertisingService(IPlatformInitializer platformInitializer, IPurchaseService purchases)
+        public EloraAdvertisingService(IPlatformInitializer platformInitializer, IPurchaseService purchases)
         {
             _platformInitializer = platformInitializer ?? throw new ArgumentNullException(nameof(platformInitializer));
             _purchases = purchases ?? throw new ArgumentNullException(nameof(purchases));
@@ -41,7 +41,7 @@ namespace _Project.Infrastructure.JTL
                 return;
             }
 
-            JTLSDK.Ads.ShowInterstitial();
+            EloraSDK.Ads.ShowInterstitial();
         }
 
         public void ShowRewarded(string rewardId, Action rewarded, Action closed)
@@ -51,7 +51,7 @@ namespace _Project.Infrastructure.JTL
                 throw new ArgumentNullException(nameof(rewarded));
             }
 
-            JTLSDK.Ads.ShowRewarded(rewardId, result =>
+            EloraSDK.Ads.ShowRewarded(rewardId, result =>
             {
                 if (result == AdResult.Rewarded)
                 {
@@ -73,7 +73,7 @@ namespace _Project.Infrastructure.JTL
         {
             if (_purchases.AdsDisabled)
             {
-                JTLSDK.Ads.HideBanner();
+                EloraSDK.Ads.HideBanner();
             }
         }
 

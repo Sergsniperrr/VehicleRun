@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using _Project.Core.Localization;
-using JTLStudio.SDK;
+using Elora.SDK;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLLocalizationService : ILocalizationService
+    public class EloraLocalizationService : ILocalizationService
     {
         private readonly LocalizationConfig _config;
 
@@ -13,7 +13,7 @@ namespace _Project.Infrastructure.JTL
         private bool _russian;
         private bool _built;
 
-        public JTLLocalizationService(LocalizationConfig config)
+        public EloraLocalizationService(LocalizationConfig config)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }
@@ -39,7 +39,7 @@ namespace _Project.Infrastructure.JTL
                 return;
             }
 
-            _russian = JTLSDK.Language.Current == Language.Russian;
+            _russian = EloraSDK.Language.Current == Language.Russian;
             _texts = new Dictionary<string, string>();
 
             for (int i = 0; i < _config.Count; i++)

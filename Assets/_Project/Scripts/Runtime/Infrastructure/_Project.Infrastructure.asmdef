@@ -5,7 +5,7 @@
         "_Project.Core",
         "VContainer",
         "UniTask",
-        "JTLStudio.SDK"
+        "Elora.SDK"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

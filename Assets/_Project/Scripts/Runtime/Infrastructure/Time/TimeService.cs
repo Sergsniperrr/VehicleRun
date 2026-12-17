@@ -1,5 +1,5 @@
 using _Project.Core.Time;
-using JTLStudio.SDK;
+using Elora.SDK;
 
 namespace _Project.Infrastructure.Time
 {
@@ -11,10 +11,10 @@ namespace _Project.Infrastructure.Time
 
         public float Scale
         {
-            get => JTLSDK.Time.Scale;
-            set => JTLSDK.Time.Scale = value;
+            get => EloraSDK.Time.Scale;
+            set => EloraSDK.Time.Scale = value;
         }
 
-        public bool CanSetScale => JTLSDK.IsCreated;
+        public bool CanSetScale => EloraSDK.IsCreated;
     }
 }

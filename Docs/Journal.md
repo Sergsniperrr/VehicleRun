@@ -10,6 +10,25 @@
 
 ## Где остановились
 
+**Переход на Elora SDK и площадку RuStore** (17.12.2026, указание владельца; ветка `ru-store`).
+
+- **Elora SDK 0.0.1 — это переименованная JTL SDK 1.7.2**, ровно та версия, что стояла в проекте. Сверено по исходникам пакета: каждый член API, который использует проект, совпадает член в член (`IAds`, `IData`, `IPayments`, `ILeaderboards`, `IPlayer`, `ILanguage`, `ITime`, `IGameEvents`, `IRestoreData`, `ProductData`, `LeaderboardPage`/`LeaderboardEntry`, `DataState`, `AdResult`). Ключи сейвов автор не менял намеренно, префикс `jtlsdk.` остался. Поэтому замена свелась к переименованию, а не к переписыванию.
+- **Пакеты.** Убраны `com.jtlstudio.sdk`, `.analytics`, `.capture`, `.localization`; поставлены `com.elora.sdk`, `com.elora.sdk.rustore` (покупки RuStore Pay и окно отзыва) и `com.elora.sdk.yandexmobileads` (реклама на Android). В `manifest.json` добавлены scoped-реестры RuStore Nexus (`ru.rustore`) и OpenUPM (`com.google.external-dependency-manager`, `com.yandex`). Транзитивно пришли `ru.rustore.pay`, `ru.rustore.review`, `ru.rustore.core`, `com.yandex.mobileads`. **Модули Localization и Capture из Elora SDK убраны автором** — замены им нет; код проекта ими и не пользовался (локализация своя, через `LocalizationConfig`).
+- **Код.** `Infrastructure/JTL` → `Infrastructure/EloraSdk`, namespace `_Project.Infrastructure.EloraSdk`, классы `JTL*` → `Elora*`, `JTLSDKInitializer` → `EloraSdkInitializer`. В asmdef ссылка `JTLStudio.SDK` → `Elora.SDK`.
+- **Почему папка `EloraSdk`, а не `Elora`.** Корень неймспейса вендора теперь `Elora`, и папка `Elora` дала бы `_Project.Infrastructure.Elora`, который перекрывает его: любая полная запись `Elora.SDK.X` внутри нашего неймспейса перестала бы компилироваться. Старое имя `JTL` такой проблемы не давало, потому что вендор звался `JTLStudio`. Правило в CLAUDE.md обновлено.
+- **Аналитика.** Яндекс.Метрика убрана: класс `YandexMetrica`, `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib` и поле `Yandex Metrica Counter Id` на префабе. Она работала через `[DllImport("__Internal")]`, то есть только в WebGL. `EloraAnalyticsService` теперь пишет свои события в лог с префиксом `[Analytics]`; игровой код и классы событий не тронуты. Систему аналитики для Android выбирает владелец (решение отложено).
+- **Спящие возможности.** На RuStore модули `Player`, `Leaderboards`, `Flags`, `GameLabel` и `Links` сообщают `Unsupported`. Код лидербордов и входа в аккаунт оставлен по решению владельца: `LeaderboardButtonView.Start` уже прячет кнопку по `CanLoad`, `LeaderboardWindow` гейтит вход по `IPlayerAccount.IsSupported` — правок не понадобилось.
+- **Настройка площадки.** Старые ассеты окна JTL SDK удалены (`Resources/JTLSDK`, `Settings/JTLSDK/Configurations/Yandex_Games.asset`, `WebGLTemplates/JTLSDK`, `ProjectSettings/JTLSDK*.asset`). Создана конфигурация `Assets/Settings/EloraSDK/Configurations/RuStore.asset`, define `ELORASDK_RUSTORE`, провайдеры `RuStorePaymentsProvider`, `RuStoreReviewProvider`, `YandexMobileAdsProvider`. В `EloraSDKSettings`: языки English + Russian, товар `no_ads` (Non-consumable), лидерборд `total_coins` без имени площадки. `minSdkVersion` поднят до 24 (требование модуля RuStore).
+- **Проверка.** Компиляция чистая, Play со сцены `Bootstrap` проходит: `[Elora SDK] Elora SDK 0.0.2 starts on RuStore.`, 11 модулей из 16 готовы, геймплей стартует, сейв пишется. Ошибок в консоли нет.
+
+**Что осталось владельцу** (без этого сборка под Android не пойдёт):
+
+1. **Модуль Android Build Support** в Unity Hub для 2022.3.62f2 (с OpenJDK и Android SDK & NDK Tools). Сейчас его нет: `BuildPipeline.IsBuildTargetSupported(Android)` возвращает `false`, поэтому цель сборки осталась WebGL и переключить её нельзя.
+2. **Console Application Id и Deeplink Scheme** из консоли RuStore — окно `Elora SDK › Toolkit`, Modules, Purchases. Без них `RuStoreProjectSetup.OnPreprocessBuild` валит сборку.
+3. **Рекламные блоки Yandex Mobile Ads** вместо демо-блоков (`demo-interstitial-yandex` и соседние) — там же, Modules, Ads.
+4. **Имя пакета приложения.** Сейчас от шаблона осталось `com.JTLSTUDIO.VehicleMerge`, `Product Name` — `VehicleMerge`, `Company Name` — `JTL STUDIO`. Должно совпадать с карточкой в консоли RuStore. Менять не стал: угаданное имя пакета сломало бы публикацию.
+5. **Тексты страницы игры** ([StorePage.md](StorePage.md)) написаны под консоль Яндекс Игр, под RuStore их нужно переписать.
+
 **Интер на кнопке покупки основного экрана, счётчик только от интеров** (16.12.2026, просьба владельца): «при нажатии кнопки покупки на основном экране (не в магазине) тоже показывался интер… счётчик показа интеров был общий с кнопками в магазине… не должен сбрасываться после показа ревардов».
 
 - `AdPresenter`: `ShowRewarded` больше не обнуляет таймер, поле переименовано в `_secondsSinceInterstitial` — теперь оно и правда считает время от прошлого интерстишела. Сбрасывает счётчик только `TryShowInterstitial`.
@@ -519,6 +538,11 @@ Git:
 ---
 
 ## Хроника
+
+### 17.12.2026
+
+- Ветка `ru-store`. `main` перемотан на `develop` (fast-forward, `05e99ad`).
+- JTL SDK заменён на Elora SDK, площадка переключена на RuStore. Подробности в «Где остановились».
 
 ### 26.11.2026
 

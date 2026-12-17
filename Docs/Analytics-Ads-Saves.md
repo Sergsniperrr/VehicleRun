@@ -2,19 +2,19 @@
 
 Как устроены три платформенных сервиса, как ими пользоваться из игрового кода и как их дополнять.
 
-JTL SDK 1.7.2 (пакет `com.jtlstudio.sdk`), контейнер зависимостей VContainer 1.19.0, асинхронность на UniTask.
+Elora SDK 1.7.2 (пакет `com.elora.sdk`), контейнер зависимостей VContainer 1.19.0, асинхронность на UniTask.
 
-Документация JTL SDK: [meepifiev.github.io/com.jtlstudio.sdk](https://meepifiev.github.io/com.jtlstudio.sdk/), всё одним файлом для ИИ-ассистента: [llms.txt](https://meepifiev.github.io/com.jtlstudio.sdk/llms.txt)
+Документация Elora SDK: [meepifiev.github.io/elora-sdk](https://meepifiev.github.io/elora-sdk/), всё одним файлом для ИИ-ассистента: [llms.txt](https://meepifiev.github.io/elora-sdk/llms.txt)
 
 ---
 
 ## 1. Как всё устроено
 
-Правило одно: **интерфейс лежит в `Core`, реализация в `Infrastructure`, регистрация в `Composition`**. Игровой код никогда не обращается к `JTLSDK` напрямую, только через интерфейсы из `_Project.Core`.
+Правило одно: **интерфейс лежит в `Core`, реализация в `Infrastructure`, регистрация в `Composition`**. Игровой код никогда не обращается к `EloraSDK` напрямую, только через интерфейсы из `_Project.Core`.
 
 ```
 Assets/_Project/Scripts/Runtime/
-├── Core/                          сборка _Project.Core, на JTL SDK НЕ ссылается
+├── Core/                          сборка _Project.Core, на Elora SDK НЕ ссылается
 │   ├── Advertising/IAdvertisingService.cs
 │   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs
 │   ├── Analytics/Events/GameReadyEvent.cs, GameplayStartedEvent.cs, GameplayStoppedEvent.cs
@@ -22,20 +22,19 @@ Assets/_Project/Scripts/Runtime/
 │   ├── Leaderboards/ILeaderboardService.cs, LeaderboardRow.cs, LeaderboardTable.cs
 │   ├── Save/IProgressStorage.cs, GameSave.cs и вложенные DTO
 │   └── Platform/IPlatformInitializer.cs
-├── Infrastructure/                сборка _Project.Infrastructure, ссылается на JTLStudio.SDK
-│   ├── JTL/JTLAdvertisingService.cs
-│   ├── JTL/JTLAnalyticsService.cs
-│   ├── JTL/JTLPurchaseService.cs
-│   ├── JTL/JTLProgressStorage.cs
-│   ├── JTL/JTLLeaderboardService.cs
-│   ├── JTL/JTLSDKInitializer.cs
-│   └── Analytics/YandexMetrica.cs
+├── Infrastructure/                сборка _Project.Infrastructure, ссылается на Elora.SDK
+│   ├── EloraSdk/EloraAdvertisingService.cs
+│   ├── EloraSdk/EloraAnalyticsService.cs
+│   ├── EloraSdk/EloraPurchaseService.cs
+│   ├── EloraSdk/EloraProgressStorage.cs
+│   ├── EloraSdk/EloraLeaderboardService.cs
+│   └── EloraSdk/EloraSdkInitializer.cs
 └── Composition/
     ├── RootLifetimeScope.cs       здесь регистрируются все сервисы
     └── Startup/                   BootstrapState → LoadRunState → RunState
 ```
 
-**Почему так.** У сборки `_Project.Core` нет ссылки на `JTLStudio.SDK`, это сделано специально, чтобы типы SDK не попадали в игровой код. Если новому интерфейсу в `Core` вдруг понадобился тип из SDK, значит интерфейс спроектирован неправильно: заведите свой простой класс с данными в `Core`.
+**Почему так.** У сборки `_Project.Core` нет ссылки на `Elora.SDK`, это сделано специально, чтобы типы SDK не попадали в игровой код. Если новому интерфейсу в `Core` вдруг понадобился тип из SDK, значит интерфейс спроектирован неправильно: заведите свой простой класс с данными в `Core`.
 
 ### Порядок запуска
 
@@ -43,15 +42,13 @@ Assets/_Project/Scripts/Runtime/
 |---|---|---|
 | 1 | Сцена `Bootstrap` | `BootstrapLifetimeScope` регистрирует `Bootstrapper`; `RootLifetimeScope` (префаб `Assets/_Project/Prefabs/RootLifetimeScope.prefab`) регистрирует все сервисы |
 | 2 | `Bootstrapper.Start()` | Вход в состояние `BootstrapState` |
-| 3 | `BootstrapState` | `await IPlatformInitializer.InitializeAsync()`, внутри `JTLSDK.Create()` и `JTLSDK.WhenReady(...)` |
+| 3 | `BootstrapState` | `await IPlatformInitializer.InitializeAsync()`, внутри `EloraSDK.Create()` и `EloraSDK.WhenReady(...)` |
 | 4 | `LoadRunState` | Загрузка сцены `Game` |
 | 5 | `RunState` | `analytics.ReportEvent(new GameReadyEvent())`, затем `GameplayStartedEvent`: игрок на поле |
 
-Главное правило JTL SDK: **до `JTLSDK.Create()` любое обращение к модулям бросает `InvalidOperationException`**. Без исключений читаются только `JTLSDK.IsCreated`, `IsReady`, `Version` и `LogLevel`. Создание SDK спрятано в `JTLSDKInitializer`, а ожидание стоит в `BootstrapState`, поэтому весь код, который запускается со сцены `Game`, уже в безопасности.
+Главное правило Elora SDK: **до `EloraSDK.Create()` любое обращение к модулям бросает `InvalidOperationException`**. Без исключений читаются только `EloraSDK.IsCreated`, `IsReady`, `Version` и `LogLevel`. Создание SDK спрятано в `EloraSdkInitializer`, а ожидание стоит в `BootstrapState`, поэтому весь код, который запускается со сцены `Game`, уже в безопасности.
 
 `InitializeAsync` можно вызывать сколько угодно раз: SDK создаётся один раз, все вызовы ждут одну и ту же готовность. Сервисы рекламы и покупок пользуются этим в своём `Start()`. Готовность приходит всегда: модуль, который не ответил за 15 секунд, помечается `Failed` и дальше отвечает безопасными значениями, без исключений.
-
-Отдельно от этого работает `YandexMetrica`: точка входа в `RootLifetimeScope`, которая в `Initialize()` поднимает счётчик Яндекс.Метрики, как только собран корневой контейнер. От JTL SDK она не зависит.
 
 ---
 
@@ -61,10 +58,12 @@ Assets/_Project/Scripts/Runtime/
 
 | Канал | Через что | Что отправляет | Где работает |
 |---|---|---|---|
-| JTL SDK | `JTLSDK.GameEvents` | Ход игры: `GameReady`, `GameplayStarted`, `GameplayStopped` | Везде. В редакторе работает симуляция SDK |
-| Яндекс.Метрика | `YandexMetrica` → вызов JS-функций из `YandexMetrica.jslib` | Любые свои цели с параметрами | Только в WebGL-сборке. В редакторе пишет в `Debug.Log` |
+| Elora SDK | `EloraSDK.GameEvents` | Ход игры: `GameReady`, `GameplayStarted`, `GameplayStopped` | Везде. В редакторе работает симуляция SDK |
+| Свои события | `Debug.Log` с префиксом `[Analytics]` | Любые свои цели с параметрами | Везде, но никуда не уходят: это заглушка |
 
-Оба канала спрятаны за одним классом `JTLAnalyticsService`. Он реализует сразу два интерфейса: `IAnalyticsService` (его видит игровой код) и `IAnalyticsReporter` (через него события отправляют себя).
+> ⚠️ **Второй канал сейчас заглушка.** При переходе на RuStore Яндекс.Метрика убрана: она работала через `YandexMetrica.jslib` и жила только в WebGL-сборке, на Android такой код не собирается. Систему аналитики для Android ещё не выбрали, поэтому свои события просто пишутся в консоль. Игровой код менять не придётся: сменится только то, что делает `EloraAnalyticsService` в `ReportDesignEvent`.
+
+Оба канала спрятаны за одним классом `EloraAnalyticsService`. Он реализует сразу два интерфейса: `IAnalyticsService` (его видит игровой код) и `IAnalyticsReporter` (через него события отправляют себя).
 
 ### 2.2 Как это работает
 
@@ -73,9 +72,9 @@ Assets/_Project/Scripts/Runtime/
                     ↓
               событие.Report(reporter)      ← событие само знает, ЧТО и с какими данными отправить
                     ↓
-              JTLAnalyticsService           ← сервис знает, КУДА отправить
+              EloraAnalyticsService           ← сервис знает, КУДА отправить
                     ↓
-              JTLSDK.GameEvents | YandexMetrica
+              EloraSDK.GameEvents | Debug.Log
 ```
 
 Каждое событие это отдельный маленький класс. Данные передаются ему в конструкторе. Игровому коду не нужно знать ни названий событий, ни того, в какую систему они уходят.
@@ -177,27 +176,34 @@ _analytics.ReportEvent(new LevelCompletedEvent(_levelIndex, _session.CurrentDama
 
 > **А когда добавлять новый метод в `IAnalyticsReporter`?** Почти никогда. Свой метод нужен, только если событие должно уйти в особый метод SDK, как `GameplayStarted`, который площадка понимает по-своему. Обычные игровые события отправляйте через `ReportDesignEvent`, иначе интерфейс разрастётся до сотни методов.
 >
-> Если всё же добавили метод в `IAnalyticsReporter`, не забудьте реализовать его в `JTLAnalyticsService`, иначе проект не соберётся.
+> Если всё же добавили метод в `IAnalyticsReporter`, не забудьте реализовать его в `EloraAnalyticsService`, иначе проект не соберётся.
 
 Значения параметров всегда строки. Числа приводите к строке сами (`ToString()`).
 
-### 2.5 Настройка Яндекс.Метрики
+### 2.5 Куда уходят свои события
 
-Номер счётчика задаётся на префабе `Assets/_Project/Prefabs/RootLifetimeScope.prefab`, поле `Yandex Metrica Counter Id`. Контейнер передаёт его в конструктор `YandexMetrica`:
+Сейчас никуда: `EloraAnalyticsService.ReportDesignEvent` пишет строку в консоль.
 
 ```csharp
-builder.RegisterEntryPoint<YandexMetrica>().AsSelf().WithParameter(_yandexMetricaCounterId);
+public void ReportDesignEvent(string eventName)
+{
+    Debug.Log(LogPrefix + eventName);
+}
 ```
 
 *Это фактический код проекта, а не пример.*
 
-`JTLAnalyticsService` получает `YandexMetrica` через конструктор, как любую другую зависимость.
+**Что было.** До перехода на RuStore свои цели уходили в Яндекс.Метрику: класс `YandexMetrica` поднимал счётчик через `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib`, номер счётчика задавался на префабе `RootLifetimeScope`. На Android этот путь не работает — `[DllImport("__Internal")]` есть только в WebGL, — поэтому класс, jslib и поле на префабе убраны.
 
-> ⚠️ Сейчас поле пустое, поэтому Метрика фактически выключена: при пустом номере `Initialize` сразу выходит. Перед сборкой на площадку впишите туда номер счётчика.
+**Что выбрать дальше.** Варианты для Android, ни один пока не принят:
 
-JS-часть лежит в `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib`: она подключает скрипт Метрики на страницу и вызывает `ym(номер, 'reachGoal', имя, данные)`. Трогать её обычно не нужно.
+| Вариант | Чем платим |
+|---|---|
+| Пакет `com.elora.sdk.analytics` | Те же цели Метрики, счётчик хранится в конфигурации площадки. Модуль рассчитан на веб, применимость на Android надо проверять |
+| AppMetrica | Отдельный Android SDK Яндекса и свой адаптер в `Infrastructure` |
+| Оставить заглушку | Событий нет, но и работы нет |
 
-У JTL SDK есть свой пакет аналитики `com.jtlstudio.sdk.analytics`, он тоже шлёт цели в Метрику, а счётчик хранит в конфигурации площадки. В проекте он не установлен. Если решите на него перейти, уберите `YandexMetrica.jslib` и класс `YandexMetrica`, иначе скрипт Метрики поднимется на странице дважды.
+Когда вариант выберут, меняется только тело `ReportDesignEvent`: игровой код и события в `Core/Analytics/Events` трогать не нужно.
 
 ---
 
@@ -221,10 +227,10 @@ public interface IAdvertisingService
 
 ### 3.2 Реализация
 
-`Infrastructure/JTL/JTLAdvertisingService.cs`, обёртка над `JTLSDK.Ads`. Зарегистрирована как точка входа, поэтому VContainer сам вызывает у неё `Start()` и `Dispose()`:
+`Infrastructure/EloraSdk/EloraAdvertisingService.cs`, обёртка над `EloraSDK.Ads`. Зарегистрирована как точка входа, поэтому VContainer сам вызывает у неё `Start()` и `Dispose()`:
 
 ```csharp
-builder.RegisterEntryPoint<JTLAdvertisingService>().As<IAdvertisingService>();
+builder.RegisterEntryPoint<EloraAdvertisingService>().As<IAdvertisingService>();
 ```
 
 *Это фактический код проекта, а не пример.*
@@ -238,7 +244,9 @@ builder.RegisterEntryPoint<JTLAdvertisingService>().As<IAdvertisingService>();
 
 Обратите внимание: реклама за награду **не** проверяет «без рекламы». Так и задумано: покупка не должна отбирать у игрока возможность получить награду за просмотр.
 
-Остальное SDK делает сам. Пока реклама на экране, игра стоит на паузе: `Time.timeScale` равен 0, звук выключен, ввод не доходит до игры, геймплей для площадки остановлен. Интервалы на Яндексе задаются в конфигурации площадки: по умолчанию interstitial не чаще раза в 60 секунд и не раньше 60 секунд после досмотренной рекламы за награду. Внутри интервала `ShowInterstitial()` ничего не показывает. Там же включается sticky banner, который показывается сразу при старте.
+Остальное SDK делает сам. Пока реклама на экране, игра стоит на паузе: `Time.timeScale` равен 0, звук выключен, ввод не доходит до игры, геймплей для площадки остановлен. Интервалы задаются в конфигурации площадки: по умолчанию interstitial не чаще раза в 60 секунд и не раньше 60 секунд после досмотренной рекламы за награду. Внутри интервала `ShowInterstitial()` ничего не показывает.
+
+**Откуда реклама на RuStore.** Своей рекламы у площадки нет, её даёт отдельный пакет `com.elora.sdk.yandexmobileads` (Yandex Mobile Ads на Android) — провайдер `YandexMobileAdsProvider` выбирается в окне SDK, раздел Modules, Ads. Это рекламная сеть, а не площадка Яндекс Игр. Блоки задаются там же тремя полями (interstitial, rewarded, banner); пока в них демо-блоки Яндекса, которые всегда отдают тестовое объявление. Пустое поле выключает свой вид рекламы: `IsInterstitialSupported` и соседние считаются по непустому id.
 
 ### 3.3 Как пользоваться
 
@@ -323,7 +331,7 @@ public interface IPurchaseService
 
 *Это фактический код проекта, а не пример.*
 
-Реализация `Infrastructure/JTL/JTLPurchaseService.cs`. Сейчас поддержан один товар: `NoAdsProductId` это id товара в каталоге JTL SDK, `NoAdsOwnedKey` это отметка в сохранениях.
+Реализация `Infrastructure/EloraSdk/EloraPurchaseService.cs`. Сейчас поддержан один товар: `NoAdsProductId` это id товара в каталоге Elora SDK, `NoAdsOwnedKey` это отметка в сохранениях.
 
 ```csharp
 private const string NoAdsProductId = "no_ads";
@@ -332,19 +340,21 @@ private const string NoAdsOwnedKey = "no_ads.owned";
 
 *Это фактический код проекта, а не пример.*
 
-Товар `no_ads` нужно объявить в окне JTL SDK, раздел Purchases, с типом Non-consumable. Без этого `Purchase` сразу уходит в ошибку: товара нет в каталоге. Если id на Яндексе другой, он задаётся в поле Yandex Games id. Кнопка Generate constants в том же разделе пишет классы `ProductIds` в `Assets/Scripts/Generated/`, но этот файл попадает в `Assembly-CSharp`, а наши сборки на неё сослаться не могут, поэтому id храните константами в `Infrastructure`.
+Товар `no_ads` нужно объявить в окне Elora SDK, раздел Purchases, с типом Non-consumable. Без этого `Purchase` сразу уходит в ошибку: товара нет в каталоге. Если id на Яндексе другой, он задаётся в поле Yandex Games id. Кнопка Generate constants в том же разделе пишет классы `ProductIds` в `Assets/Scripts/Generated/`, но этот файл попадает в `Assembly-CSharp`, а наши сборки на неё сослаться не могут, поэтому id храните константами в `Infrastructure`.
 
-Свойство `AdsDisabled` возвращает `true`, если сработало хотя бы одно из двух: в сохранениях есть отметка или площадка подтверждает покупку через `IsAlreadyPurchased`. После успешной покупки отметка записывается в `JTLSDK.Data` и поднимается событие `Changed`, на него реагирует рекламный сервис и прячет баннер. Сохраняет сейв и помечает покупку выданной сам SDK.
+Свойство `AdsDisabled` возвращает `true`, если сработало хотя бы одно из двух: в сохранениях есть отметка или площадка подтверждает покупку через `IsAlreadyPurchased`. После успешной покупки отметка записывается в `EloraSDK.Data` и поднимается событие `Changed`, на него реагирует рекламный сервис и прячет баннер. Сохраняет сейв и помечает покупку выданной сам SDK.
 
-Свойство `RemoveAdsPrice` отдаёт цену `no_ads` строкой, которую уже отформатировала площадка: её выводят на кнопку покупки как есть. Вернётся пустая строка, если товара нет в каталоге JTL SDK, модуль покупок не в состоянии Ready (ещё не готов, не ответил или площадка без покупок, как YouTube) или площадка не вернула этот товар. Кнопку с пустой ценой лучше спрятать, чем показывать без цены.
+Свойство `RemoveAdsPrice` отдаёт цену `no_ads` строкой, которую уже отформатировала площадка: её выводят на кнопку покупки как есть. Вернётся пустая строка, если товара нет в каталоге Elora SDK, модуль покупок не в состоянии Ready (ещё не готов, не ответил или площадка без покупок, как YouTube) или площадка не вернула этот товар. Кнопку с пустой ценой лучше спрятать, чем показывать без цены.
 
 Сервис зарегистрирован как точка входа: в `Start()` он ждёт SDK и вызывает `RestorePurchases`, а в `Dispose()` отменяет ожидание. Так возвращается покупка, которую игрок оплатил, но не получил: оборвалась связь или закрылась вкладка. На площадках без покупок (YouTube) восстановление пропускается.
 
-Если понадобится второй товар, вынесите id товаров в настройку (ScriptableObject) и замените `BuyRemoveAds()` на `BuyProduct(string productId, Action onSuccess)`. Восстановление при этом тоже должно уметь выдавать любой товар, а не только `no_ads`. Расходуемые товары (монеты) начисляйте прибавлением к значению в `JTLSDK.Data`, а не присваиванием: SDK списывает такую покупку только после сохранения.
+Если понадобится второй товар, вынесите id товаров в настройку (ScriptableObject) и замените `BuyRemoveAds()` на `BuyProduct(string productId, Action onSuccess)`. Восстановление при этом тоже должно уметь выдавать любой товар, а не только `no_ads`. Расходуемые товары (монеты) начисляйте прибавлением к значению в `EloraSDK.Data`, а не присваиванием: SDK списывает такую покупку только после сохранения.
 
 ---
 
 ## 3.5 Лидерборд
+
+> ⚠️ **На RuStore лидерборда нет.** У мобильной площадки в Elora SDK нет провайдера лидербордов, и в Play Mode модуль сообщает `Leaderboards is Unsupported`. Код оставлен спящим: `CanLoad` возвращает `false`, `LeaderboardButtonView.Start` прячет кнопку, `SubmitScore` уходит в никуда без исключения. Там же и вход в аккаунт: модуль `Player` на RuStore тоже `Unsupported`, поэтому `IPlayerAccount.IsSupported` равен `false` и окно не просит игрока войти. Ниже описано поведение на площадке, где лидерборд есть (Яндекс Игры) — оно вернётся, как только появится такая конфигурация.
 
 `Core/Leaderboards/ILeaderboardService.cs`:
 
@@ -361,21 +371,21 @@ public interface ILeaderboardService
 
 *Это фактический код проекта, а не пример.*
 
-Реализация `Infrastructure/JTL/JTLLeaderboardService.cs` над `JTLSDK.Leaderboards` (задача владельца VEH-19). Лидерборд один, по всего заработанным монетам (`Wallet.TotalEarned`), id `total_coins`. `SubmitScore` вызывает `SetScore`, `LoadAsync` оборачивает колбэк `Load` (`topCount = 3`, `aroundCount = 3`) в `UniTask` через `UniTaskCompletionSource`. Строки SDK (`LeaderboardEntry`, `LeaderboardPage`) переводятся в свои модели `Core` (`LeaderboardRow`, `LeaderboardTable`), чтобы игровой код не видел типы SDK. `CanLoad` отражает готовность модуля площадки: по нему прячется кнопка лидерборда и окно показывает «Рейтинг пока пуст». На площадке без лидерборда (`Load` вернёт пустую страницу) кнопка не показывается.
+Реализация `Infrastructure/EloraSdk/EloraLeaderboardService.cs` над `EloraSDK.Leaderboards` (задача владельца VEH-19). Лидерборд один, по всего заработанным монетам (`Wallet.TotalEarned`), id `total_coins`. `SubmitScore` вызывает `SetScore`, `LoadAsync` оборачивает колбэк `Load` (`topCount = 3`, `aroundCount = 3`) в `UniTask` через `UniTaskCompletionSource`. Строки SDK (`LeaderboardEntry`, `LeaderboardPage`) переводятся в свои модели `Core` (`LeaderboardRow`, `LeaderboardTable`), чтобы игровой код не видел типы SDK. `CanLoad` отражает готовность модуля площадки: по нему прячется кнопка лидерборда и окно показывает «Рейтинг пока пуст». На площадке без лидерборда (`Load` вернёт пустую страницу) кнопка не показывается.
 
-**Что показывается: топ-3 и по три соседа игрока** (указание владельца 21.11.2026; до него — окно из 8 строк с игроком пятым). У площадки запрашиваются три лучших игрока и по три записи вокруг текущего. `SelectVisibleRows` оставляет строки с местом не ниже `TopCount = 3` и строки, чьё место отличается от места игрока не больше чем на `AroundCount = 3`; строки идут по месту. В общем случае это 10 строк: три лучших, три выше игрока, игрок (четвёртый снизу), три ниже. Если игрок близко к вершине, группы пересекаются и строк меньше (игрок на 2-м месте — пять строк: места 1–5); в конце таблицы ниже игрока строк меньше трёх. Между третьим местом и соседями игрока разделителя нет, разрыв виден по номерам мест. В редакторе-прототипе SDK отдаёт сплошной список: не больше трёх игроков выше (игрок четвёртый) и не больше трёх ниже, то есть до семи строк; разрыв мест и десять строк видны только на площадке. Число строк прототипа задаёт настройка симуляции SDK (`JTL SDK › Toolkit`, Simulation, Leaderboard entries above/below).
+**Что показывается: топ-3 и по три соседа игрока** (указание владельца 21.11.2026; до него — окно из 8 строк с игроком пятым). У площадки запрашиваются три лучших игрока и по три записи вокруг текущего. `SelectVisibleRows` оставляет строки с местом не ниже `TopCount = 3` и строки, чьё место отличается от места игрока не больше чем на `AroundCount = 3`; строки идут по месту. В общем случае это 10 строк: три лучших, три выше игрока, игрок (четвёртый снизу), три ниже. Если игрок близко к вершине, группы пересекаются и строк меньше (игрок на 2-м месте — пять строк: места 1–5); в конце таблицы ниже игрока строк меньше трёх. Между третьим местом и соседями игрока разделителя нет, разрыв виден по номерам мест. В редакторе-прототипе SDK отдаёт сплошной список: не больше трёх игроков выше (игрок четвёртый) и не больше трёх ниже, то есть до семи строк; разрыв мест и десять строк видны только на площадке. Число строк прототипа задаёт настройка симуляции SDK (`Elora SDK › Toolkit`, Simulation, Leaderboard entries above/below).
 
 **Аватар игрока.** У записи SDK есть `AvatarUrl` (фото игрока с площадки), оно проброшено в `LeaderboardRow.AvatarUrl`. Картинку по URL грузит `IAvatarLoader` (`Core/Leaderboards`) / `AvatarLoader` (`Infrastructure/Leaderboards`) через `UnityWebRequestTexture`, с кэшем по URL; пустой или сорвавшийся URL даёт запасной значок. В редакторе-прототипе URL пустые, поэтому всегда виден запасной значок (силуэт `PictoIcon_User`); реальные аватары появляются только в сборке на площадке.
 
 Счёт шлёт `LeaderboardScoreSubmitter` (`Features/Leaderboards`): раз в 30 секунд активного времени и при открытии окна, только если `TotalEarned` вырос. UI — `LeaderboardWindow` ([Gameplay.md](Gameplay.md), раздел 13).
 
-**Лидерборд объявлен** в окне JTL SDK, раздел Leaderboards (16.12.2026): игровой id `total_coins`, в колонке Яндекса — техническое имя из консоли площадки `MaxMoneyLeaders`. `LeaderboardsService.ResolvePlatformId` подменяет игровой id именем площадки, поэтому в коде остаётся нейтральный `total_coins`. Без этой записи SDK отправил бы на Яндекс сам `total_coins`, такого лидерборда в консоли нет. У YouTube Playables лидерборд один и id ему не нужен. SDK генерирует класс `LeaderboardIds` в `Assets/Scripts/Generated/`, но он попадает в `Assembly-CSharp`, а наши сборки его не видят, поэтому id хранится константой в `JTLLeaderboardService`.
+**Лидерборд объявлен** в окне Elora SDK, раздел Modules, Leaderboards: игровой id `total_coins`, без имени площадки. `LeaderboardsService.ResolvePlatformId` подменяет игровой id именем площадки, если оно задано, поэтому в коде остаётся нейтральный `total_coins`. Прежняя привязка к техническому имени Яндекса `MaxMoneyLeaders` (16.12.2026) при переходе на RuStore убрана: вернуть её нужно будет вместе с конфигурацией Яндекс Игр. У YouTube Playables лидерборд один и id ему не нужен. SDK генерирует класс `LeaderboardIds` в `Assets/Scripts/Generated/`, но он попадает в `Assembly-CSharp`, а наши сборки его не видят, поэтому id хранится константой в `EloraLeaderboardService`.
 
 Настройки лидерборда в консоли Яндекс Игр: название «Richest players», тип результата «Число», лучший результат — больше очков, точность 0. Переключатель «Основной лидерборд» выключен, то есть на карточке игры в каталоге лидерборд не показывается.
 
 **Счёт уходит только у авторизованного игрока.** `LeaderboardsService.SetScore` у неавторизованного складывает счёт в `_deferredScores` и отправляет его, когда игрок авторизуется (событие `Authorized`). Поэтому окно лидерборда просит игрока войти (16.12.2026, решение владельца).
 
-`IPlayerAccount` (`Core/Platform`) даёт три члена: `IsSupported`, `IsAuthorized` и `AuthorizeAsync`. Реализация `JTLPlayerAccount` (`Infrastructure/JTL`) оборачивает `JTLSDK.Player`, колбэк `Authorize` превращается в `UniTask` через `UniTaskCompletionSource`. Регистрация — в `RootLifetimeScope.RegisterPlatform`.
+`IPlayerAccount` (`Core/Platform`) даёт три члена: `IsSupported`, `IsAuthorized` и `AuthorizeAsync`. Реализация `EloraPlayerAccount` (`Infrastructure/EloraSdk`) оборачивает `EloraSDK.Player`, колбэк `Authorize` превращается в `UniTask` через `UniTaskCompletionSource`. Регистрация — в `RootLifetimeScope.RegisterPlatform`.
 
 `LeaderboardWindow` при открытии проверяет `IsSupported && IsAuthorized == false`: если так, вместо таблицы показывается текст `popup.leaderboard.signInHint` и зелёная кнопка «Войти» (`SignInButton` в сцене, подпись по ключу `popup.leaderboard.signIn` через `LocalizedText`). Нажатие зовёт `AuthorizeAsync`, на время запроса кнопка недоступна. При успехе кнопка прячется, счёт отправляется и грузится таблица; при отказе окно остаётся с кнопкой, и игрок может попробовать снова. Там, где модуль игрока не поддерживается (`IsSupported == false`), запроса нет и таблица грузится сразу.
 
@@ -402,14 +412,14 @@ public interface IProgressStorage
 
 *Это фактический код проекта, а не пример.*
 
-Реализация `Infrastructure/JTL/JTLProgressStorage.cs` пишет весь сейв `GameSave` одним объектом под ключ `progress.state`, а последнюю загруженную копию под `progress.backup`:
+Реализация `Infrastructure/EloraSdk/EloraProgressStorage.cs` пишет весь сейв `GameSave` одним объектом под ключ `progress.state`, а последнюю загруженную копию под `progress.backup`:
 
-**Сохранение прогресса снова включено 25.11.2026 по указанию владельца.** `TryRead*` читают существующие значения из `JTLSDK.Data`, а `Write` записывает прогресс через SDK. Временная блокировка чтения и записи удалена.
+**Сохранение прогресса снова включено 25.11.2026 по указанию владельца.** `TryRead*` читают существующие значения из `EloraSDK.Data`, а `Write` записывает прогресс через SDK. Временная блокировка чтения и записи удалена.
 
 ```csharp
 public bool TryReadState(out GameSave save)
 {
-    _isStateReadFromFailedLoad = JTLSDK.Data.LoadState == DataState.Failed;
+    _isStateReadFromFailedLoad = EloraSDK.Data.LoadState == DataState.Failed;
 
     return TryRead(StateKey, out save);
 }
@@ -426,7 +436,7 @@ public void WriteState(GameSave save, bool isImportant)
 
 private bool TryRead(string key, out GameSave save)
 {
-    save = JTLSDK.Data.GetObject<GameSave>(key);
+    save = EloraSDK.Data.GetObject<GameSave>(key);
 
     return save != null;
 }
@@ -443,13 +453,13 @@ private void Write(string key, GameSave save, bool isImportant)
         return;
     }
 
-    JTLSDK.Data.SetObject(key, save, isImportant);
+    EloraSDK.Data.SetObject(key, save, isImportant);
 }
 ```
 
 *Это фактический код проекта, а не пример.*
 
-`_isStateReadFromFailedLoad` ставит `TryReadState`, если `JTLSDK.Data.LoadState` в этот момент `Failed`. Тогда игра начинается заново, а запись выключена до конца сцены: SDK повторяет загрузку каждые 30 секунд, и без этой защиты после удачной повторной загрузки новая игра перетёрла бы облако.
+`_isStateReadFromFailedLoad` ставит `TryReadState`, если `EloraSDK.Data.LoadState` в этот момент `Failed`. Тогда игра начинается заново, а запись выключена до конца сцены: SDK повторяет загрузку каждые 30 секунд, и без этой защиты после удачной повторной загрузки новая игра перетёрла бы облако.
 
 Что лежит в `GameSave`, когда его пишут и как проверяют при загрузке, описано в [Gameplay.md](Gameplay.md), раздел 14. Хранилище зарегистрировано в `RootLifetimeScope.RegisterStorage`, а игровая сцена получает его из родительского контейнера.
 
@@ -458,17 +468,20 @@ private void Write(string key, GameSave save, bool isImportant)
 - битые оба (`Broken`) — начинается новая игра;
 - сейва нет совсем (`NotFound`) — это первый запуск. Так же выглядит неудачная загрузка SDK: `GetObject` возвращает `null`, и начинается новая игра без записи до конца сцены.
 
-### 4.2 Как работает `JTLSDK.Data`
+### 4.2 Как работает `EloraSDK.Data`
 
 Все ключи лежат в памяти и уходят на площадку одним JSON-документом целиком:
 
 | Где запускаем | Куда физически попадает | Лимит |
 |---|---|---|
-| Редактор Unity | `PlayerPrefs`, ключ `JTLSDK.Data` | как у площадки активной конфигурации |
+| Редактор Unity | `PlayerPrefs`, ключ `EloraSDK.Data` | как у площадки активной конфигурации |
+| **RuStore** | **Память устройства (`LocalDataProvider`), облака нет** | **без лимита площадки** |
 | Яндекс Игры | Облако игрока: `player.getData` и `player.setData` | 200 KiB, предупреждение после 100 KiB |
 | YouTube Playables | Облако: `ytgame.game.loadData` и `saveData` | 3 MiB, предупреждение после 500 KiB |
 
 Документ больше лимита не отправляется, в консоли будет ошибка. Резервной копии в `localStorage` нет.
+
+> ⚠️ **На RuStore сейв живёт только на устройстве.** Переноса прогресса между устройствами нет, и сейвы, накопленные игроками на Яндексе, в приложение RuStore не попадут: это другая площадка и другое хранилище. Сам формат ключей при переходе с JTL SDK на Elora SDK не менялся (префикс `jtlsdk.` сохранён намеренно), поэтому игра, вышедшая на веб-площадке, продолжает читать старые сейвы.
 
 **Загрузка.** SDK загружает сейв при старте, модуль становится готовым только после первой загрузки, а `InitializeAsync` ждёт и его. До готовности чтение возвращает значение по умолчанию с предупреждением, а запись не выполняется. Если загрузка не удалась, запись блокируется, чтобы не затереть прогресс в облаке, и загрузка повторяется каждые 30 секунд.
 
@@ -481,13 +494,13 @@ private void Write(string key, GameSave save, bool isImportant)
 
 **Правило на практике:** монеты, открытые уровни и покупки пишите как есть, с `important` по умолчанию. С `important: false` пишите то, что меняется часто: прогресс внутри уровня, позицию игрока, счётчики. В конце важного момента (завершение уровня, выход в меню) вызывайте `Save()`.
 
-Закрытие вкладки SDK ловит сам: когда страница скрывается, изменённый сейв уходит на площадку. Если игрок на Яндексе войдёт в аккаунт, SDK перечитает сейв уже с аккаунта.
+Закрытие вкладки SDK ловит сам: когда страница скрывается, изменённый сейв уходит на площадку. Если игрок на Яндексе войдёт в аккаунт, SDK перечитает сейв уже с аккаунта. На RuStore ни того, ни другого нет: запись идёт в память устройства.
 
 ### 4.3 Как добавить своё сохраняемое значение
 
 Прогресс игры: добавить поле в `GameSave` (или вложенный DTO), заполнить его в `GameSaveFactory`, проверить в `GameSaveValidator` и восстановить в `GameStateRestorer`. Если старый сейв без поля нельзя прочитать как есть, поднимите `GameSave.CurrentSchemaVersion` и добавьте миграцию (задача 4.5). Порядок описан в [Gameplay.md](Gameplay.md), раздел 14.
 
-Другая область (настройки, отладка): завести отдельный класс хранилища по образцу `JTLProgressStorage`, а не раздувать сейв прогресса. Интерфейс `Core/Settings/ISettingsStorage.cs`:
+Другая область (настройки, отладка): завести отдельный класс хранилища по образцу `EloraProgressStorage`, а не раздувать сейв прогресса. Интерфейс `Core/Settings/ISettingsStorage.cs`:
 
 ```csharp
 namespace _Project.Core.Settings
@@ -503,34 +516,34 @@ namespace _Project.Core.Settings
 
 *Пример условный: в вашем проекте имена, параметры и логика могут отличаться.*
 
-Реализация `Infrastructure/JTL/JTLSettingsStorage.cs`:
+Реализация `Infrastructure/EloraSdk/EloraSettingsStorage.cs`:
 
 ```csharp
-public class JTLSettingsStorage : ISettingsStorage
+public class EloraSettingsStorage : ISettingsStorage
 {
     private const string MusicKey = "settings.music";
     private const string SoundKey = "settings.sfx";
 
     public bool IsMusicOn
     {
-        get => JTLSDK.Data.GetBool(MusicKey, true);
-        set => JTLSDK.Data.SetBool(MusicKey, value);
+        get => EloraSDK.Data.GetBool(MusicKey, true);
+        set => EloraSDK.Data.SetBool(MusicKey, value);
     }
 
     public bool IsSoundOn
     {
-        get => JTLSDK.Data.GetBool(SoundKey, true);
-        set => JTLSDK.Data.SetBool(SoundKey, value);
+        get => EloraSDK.Data.GetBool(SoundKey, true);
+        set => EloraSDK.Data.SetBool(SoundKey, value);
     }
 }
 ```
 
 *Пример условный: в вашем проекте имена, параметры и логика могут отличаться.*
 
-И зарегистрируйте его в `RootLifetimeScope.RegisterStorage`, рядом с `JTLProgressStorage`:
+И зарегистрируйте его в `RootLifetimeScope.RegisterStorage`, рядом с `EloraProgressStorage`:
 
 ```csharp
-builder.Register<JTLSettingsStorage>(Lifetime.Singleton).As<ISettingsStorage>();
+builder.Register<EloraSettingsStorage>(Lifetime.Singleton).As<ISettingsStorage>();
 ```
 
 *Пример условный: в вашем проекте имена, параметры и логика могут отличаться.*
@@ -564,13 +577,13 @@ private const string ProfileKey = "profile";
 
 public void SaveProfile(ProfileData profile)
 {
-    JTLSDK.Data.SetObject(ProfileKey, profile);
-    JTLSDK.Data.Save();
+    EloraSDK.Data.SetObject(ProfileKey, profile);
+    EloraSDK.Data.Save();
 }
 
 public ProfileData LoadProfile()
 {
-    return JTLSDK.Data.GetObject(ProfileKey, new ProfileData());
+    return EloraSDK.Data.GetObject(ProfileKey, new ProfileData());
 }
 ```
 
@@ -582,9 +595,9 @@ public ProfileData LoadProfile()
 
 Во время разработки постоянно нужно пройти игру «с нуля»: проверить первый запуск, туториал, выдачу стартовых монет. В редакторе сейв лежит в `PlayerPrefs`, а смотреть и чистить его удобнее всего в окне SDK:
 
-**JTL SDK → Toolkit → Saves**: значения можно поправить руками, очистить, выгрузить и загрузить JSON. В разделе Simulation есть `Simulate load failure` и `Empty save on start`.
+**Elora SDK → Toolkit → Saves**: значения можно поправить руками, очистить, выгрузить и загрузить JSON. В разделе Simulation есть `Simulate load failure` и `Empty save on start`.
 
-Пункт **Edit → Clear All PlayerPrefs** тоже работает, но стирает вообще всё: сейв, симуляцию покупок редактора (`JTLSDK.Prototype.Purchases`) и настройки. Игру после очистки нужно перезапустить: SDK читает сейв один раз при старте и дальше держит его в памяти.
+Пункт **Edit → Clear All PlayerPrefs** тоже работает, но стирает вообще всё: сейв, симуляцию покупок редактора (`EloraSDK.Prototype.Purchases`) и настройки. Игру после очистки нужно перезапустить: SDK читает сейв один раз при старте и дальше держит его в памяти.
 
 Чтобы начать игру заново, но сохранить покупки и настройки, достаточно стереть ключи `progress.state` и `progress.backup` в окне SDK, раздел Saves, и перезапустить Play. Без них `ProgressLoader` не найдёт сейв, и сцена начнётся с новой игры.
 
@@ -593,15 +606,15 @@ public ProfileData LoadProfile()
 ```csharp
 public void ResetProgress()
 {
-    JTLSDK.Data.DeleteKey(StateKey);
-    JTLSDK.Data.DeleteKey(BackupKey);
-    JTLSDK.Data.Save();
+    EloraSDK.Data.DeleteKey(StateKey);
+    EloraSDK.Data.DeleteKey(BackupKey);
+    EloraSDK.Data.Save();
 }
 
 public void ResetAll()
 {
-    JTLSDK.Data.DeleteAll();
-    JTLSDK.Data.Save();
+    EloraSDK.Data.DeleteAll();
+    EloraSDK.Data.Save();
 }
 ```
 
@@ -615,12 +628,12 @@ public void ResetAll()
 
 | Что проверяем | Как |
 |---|---|
-| Реклама | В Play Mode SDK показывает во вкладке Game окно с вариантами ответа площадки, обработчики вызываются по-настоящему. Ответы настраиваются в окне JTL SDK, раздел Simulation |
-| Игровые события | В консоли строки `[JTL SDK]` о `GameReady` и смене геймплея (при уровне логов «Всё») |
-| Яндекс.Метрика | В редакторе: строка `[YandexMetrica] (sim) ym(...)` в консоли. В WebGL-сборке: вкладка Network в браузере, запросы на `mc.yandex.ru`, и отчёт «Конверсии» в кабинете Метрики |
-| Сохранения | Окно JTL SDK, раздел Saves: ключи `progress.state` и `progress.backup`. Перезапуск Play восстанавливает гараж, трассу и монеты ([Gameplay.md](Gameplay.md), раздел 16). Как сбросить, см. 4.5 |
+| Реклама | В Play Mode SDK показывает во вкладке Game окно с вариантами ответа площадки, обработчики вызываются по-настоящему. Ответы настраиваются в окне Elora SDK, раздел Simulation |
+| Игровые события | В консоли строки `[Elora SDK]` о `GameReady` и смене геймплея (при уровне логов «Всё») |
+| Свои события | Строка `[Analytics] имя` в консоли. Дальше консоли они пока не уходят, см. 2.5 |
+| Сохранения | Окно Elora SDK, раздел Saves: ключи `progress.state` и `progress.backup`. Перезапуск Play восстанавливает гараж, трассу и монеты ([Gameplay.md](Gameplay.md), раздел 16). Как сбросить, см. 4.5 |
 | Покупки | Без настоящей оплаты: Simulation, Purchases, `Ask every time` или `Use selected result`. Вариант `paid, restored on next launch` проверяет восстановление: товар придёт через `RestorePurchases` при следующем запуске Play Mode |
 
-Сообщения SDK в консоли начинаются с `[JTL SDK]`. Уровень логов задаётся в окне SDK (Configurations, General settings, Logging level) или из кода через `JTLSDK.LogLevel`.
+Сообщения SDK в консоли начинаются с `[Elora SDK]`. Уровень логов задаётся в окне SDK (Configurations, General settings, Logging level) или из кода через `EloraSDK.LogLevel`.
 
-Если ответа на вопрос нет в этом документе, смотрите официальную документацию JTL SDK: [meepifiev.github.io/com.jtlstudio.sdk](https://meepifiev.github.io/com.jtlstudio.sdk/).
+Если ответа на вопрос нет в этом документе, смотрите официальную документацию Elora SDK: [meepifiev.github.io/com.elora.sdk](https://meepifiev.github.io/elora-sdk/).

@@ -1,16 +1,16 @@
 using System;
 using _Project.Core.Save;
-using JTLStudio.SDK;
+using Elora.SDK;
 
-namespace _Project.Infrastructure.JTL
+namespace _Project.Infrastructure.EloraSdk
 {
-    public class JTLSettingsStorage : ISettingsStorage
+    public class EloraSettingsStorage : ISettingsStorage
     {
         private const string SettingsKey = "settings.audio";
 
         public bool TryRead(out SettingsSave settings)
         {
-            settings = JTLSDK.Data.GetObject<SettingsSave>(SettingsKey);
+            settings = EloraSDK.Data.GetObject<SettingsSave>(SettingsKey);
 
             return settings != null;
         }
@@ -22,7 +22,7 @@ namespace _Project.Infrastructure.JTL
                 throw new ArgumentNullException(nameof(settings));
             }
 
-            JTLSDK.Data.SetObject(SettingsKey, settings, false);
+            EloraSDK.Data.SetObject(SettingsKey, settings, false);
         }
     }
 }
