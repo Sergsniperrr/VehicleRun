@@ -31,7 +31,7 @@ namespace _Project.Features.Ads
 
         public void ShowRewarded(string rewardId, Action rewarded, Action closed)
         {
-            _advertising.ShowRewarded(rewardId, rewarded, closed);
+            _advertising.ShowRewarded(rewardId, rewarded, () => OnRewardedClosed(closed));
         }
 
         public bool TryShowInterstitial()
@@ -45,6 +45,12 @@ namespace _Project.Features.Ads
             _advertising.ShowInterstitial();
 
             return true;
+        }
+
+        private void OnRewardedClosed(Action closed)
+        {
+            _secondsSinceInterstitial = 0f;
+            closed?.Invoke();
         }
     }
 }

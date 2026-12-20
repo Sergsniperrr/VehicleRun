@@ -1,13 +1,11 @@
 using System;
 using _Project.Core.Vehicles;
-using _Project.Features.Ads;
 using _Project.Features.Boxes;
 using _Project.Features.Commands;
 using _Project.Features.Economy;
 using _Project.Features.Effects;
 using _Project.Features.Garage;
 using _Project.Features.Progression;
-using _Project.Features.Tutorial;
 using _Project.UI.Boxes;
 using TMPro;
 using UnityEngine;
@@ -32,8 +30,6 @@ namespace _Project.UI.Hud
         private VehicleCatalogConfig _catalog;
         private CoinsFormatter _formatter;
         private BoxPurchaseFailureText _failureText;
-        private AdPresenter _ads;
-        private TutorialService _tutorial;
 
         private void Awake()
         {
@@ -62,9 +58,7 @@ namespace _Project.UI.Hud
             GarageBoard garage,
             VehicleCatalogConfig catalog,
             CoinsFormatter formatter,
-            BoxPurchaseFailureText failureText,
-            AdPresenter ads,
-            TutorialService tutorial)
+            BoxPurchaseFailureText failureText)
         {
             _delivery = delivery ?? throw new ArgumentNullException(nameof(delivery));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
@@ -72,8 +66,6 @@ namespace _Project.UI.Hud
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
             _failureText = failureText ?? throw new ArgumentNullException(nameof(failureText));
-            _ads = ads ?? throw new ArgumentNullException(nameof(ads));
-            _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
         }
 
         private void ShowOffer()
@@ -100,13 +92,6 @@ namespace _Project.UI.Hud
             if (result.IsSuccess == false)
             {
                 ShowFailure(result.FailureReason);
-
-                return;
-            }
-
-            if (_tutorial.IsActive == false)
-            {
-                _ads.TryShowInterstitial();
             }
         }
 

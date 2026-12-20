@@ -5,6 +5,7 @@ using _Project.Features.Collector;
 using _Project.Features.Economy;
 using _Project.Features.Garage;
 using _Project.Features.Instances;
+using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Save;
 using _Project.Features.Shop;
@@ -43,7 +44,10 @@ namespace _Project.Tests.EditMode.Save
             News = new CatalogNews(Progress, Milestones, fixture.Economy);
             Confirmation = new FakeRecycleConfirmation();
             Tutorial = new TutorialService(Garage, Roster, Delivery, Confirmation, Turbo, Collector, TimeService);
-            Factory = new GameSaveFactory(fixture.Config, InstanceIds, Garage, Progress, Wallet, Pricing, Delivery, Roster, Turbo, Milestones, Level, News, Tutorial);
+            Income = new IncomeService(Roster, fixture.Track, Turbo);
+            Clock = new FakeClock();
+            Offline = new OfflineIncome(fixture.Economy, Income, Wallet, Clock);
+            Factory = new GameSaveFactory(fixture.Config, InstanceIds, Garage, Progress, Wallet, Pricing, Delivery, Roster, Turbo, Milestones, Level, News, Tutorial, Offline);
             Restorer = new GameStateRestorer(
                 fixture.Vehicles,
                 InstanceIds,
@@ -58,7 +62,8 @@ namespace _Project.Tests.EditMode.Save
                 Level,
                 Levels,
                 News,
-                Tutorial);
+                Tutorial,
+                Offline);
         }
 
         public InstanceIdGenerator InstanceIds { get; }
@@ -79,6 +84,9 @@ namespace _Project.Tests.EditMode.Save
         public CatalogNews News { get; }
         public FakeRecycleConfirmation Confirmation { get; }
         public TutorialService Tutorial { get; }
+        public IncomeService Income { get; }
+        public FakeClock Clock { get; }
+        public OfflineIncome Offline { get; }
         public GameSaveFactory Factory { get; }
         public GameStateRestorer Restorer { get; }
 

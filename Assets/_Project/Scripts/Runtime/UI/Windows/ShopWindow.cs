@@ -186,21 +186,21 @@ namespace _Project.UI.Windows
 
         private void OnRowBuyClicked(ShopRowView row)
         {
-            if (_tutorial.IsActive == false)
-            {
-                _ads.TryShowInterstitial();
-            }
-
             CommandResult result = _delivery.BuyBox(row.Rank);
 
-            if (result.IsSuccess)
+            if (result.IsSuccess == false)
             {
-                ShowPrice(row);
+                ShowFailure(result.FailureReason, row);
 
                 return;
             }
 
-            ShowFailure(result.FailureReason, row);
+            ShowPrice(row);
+
+            if (_tutorial.IsActive == false)
+            {
+                _ads.TryShowInterstitial();
+            }
         }
 
         private void OnCoinsChanged(long coins)

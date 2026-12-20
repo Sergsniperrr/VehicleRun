@@ -56,7 +56,7 @@ Assets/
 │           ├── Core/                  интерфейсы и модели, не знает про SDK
 │           ├── Infrastructure/        реализации: Elora SDK, аудио, сцены, время, случайные числа, FSM
 │           ├── Features/              игровые механики: гараж и раскладка полок, ранги и уровень игрока, монеты, поставка коробок, трасса и доход, турбо, звуки игры, настройки громкости, экземпляры, команды, сохранение прогресса; виды гаража и трассы, всплывающая надпись (Docs/Gameplay.md)
-│           ├── UI/                    интерфейс: LocalizedText; HUD: монеты, доход, уровень игрока, кнопка коробки, таймер поставки, турбо; очередь окон и окна: переработка, карточка машины, магазин, каталог, настройки, левелап, новая машина; звуки интерфейса
+│           ├── UI/                    интерфейс: LocalizedText, отступ кадра под баннер рекламы; HUD: монеты, доход, уровень игрока, кнопка коробки, таймер поставки, турбо; очередь окон и окна: переработка, карточка машины, магазин, каталог, настройки, левелап, новая машина; звуки интерфейса
 │           └── Composition/           LifetimeScope, стартовые состояния, старт сцены Game
 ├── FlatKit/                           шейдеры и демо, unitypackage-файлы в git не попадают
 ├── Plugins/                           DOTween Pro, Odin Inspector, UniTask
@@ -126,6 +126,7 @@ protected override void Configure(IContainerBuilder builder)
 | `LoadingProgress` (сам класс) | `LoadingProgress` | Singleton | `RegisterServices` |
 | `IAudioService` | `AudioService` | Singleton | `RegisterServices` |
 | `ITimeService` | `TimeService` | Singleton | `RegisterServices` |
+| `IClock` | `EloraClock` (время площадки для офлайна) | Singleton | `RegisterServices` |
 | `IRandomSource` | `UnityRandomSource` | Singleton | `RegisterServices` |
 | `IAvatarLoader` | `AvatarLoader` (аватары лидерборда по URL) | Singleton | `RegisterServices` |
 | `YandexMetrica` (сам класс) | `YandexMetrica`, номер счётчика из поля `_yandexMetricaCounterId` | EntryPoint | `RegisterAnalytics` |
@@ -134,7 +135,10 @@ protected override void Configure(IContainerBuilder builder)
 | `ILocalizationService` | `EloraLocalizationService` | Singleton | `RegisterPlatform` |
 | `ILeaderboardService` | `EloraLeaderboardService` | Singleton | `RegisterPlatform` |
 | `IPurchaseService` | `EloraPurchaseService` | EntryPoint | `RegisterPlatform` |
-| `IAdvertisingService` | `EloraAdvertisingService` | EntryPoint | `RegisterPlatform` |
+| `IAdvertisingService` | `EloraAdvertisingService` | Singleton | `RegisterPlatform` |
+| `StickyBannerMetrics` (сам класс) | `StickyBannerMetrics` (высота баннера) | Singleton | `RegisterPlatform` |
+| `IScreenBanner` | `EloraScreenBanner` | EntryPoint | `RegisterPlatform` |
+| `IPlatformPause` | `EloraPlatformPause` (уход в фон и возврат) | EntryPoint | `RegisterPlatform` |
 | `IProgressStorage` | `EloraProgressStorage` | Singleton | `RegisterStorage` |
 | `ISettingsStorage` | `EloraSettingsStorage` | Singleton | `RegisterStorage` |
 | `IStateFactory` | `StateFactory` | Singleton | `RegisterStateMachine` |
@@ -162,7 +166,8 @@ builder.RegisterEntryPoint<Bootstrapper>();
 Точка входа (`RegisterEntryPoint`) нужна классу, который должен получать `Initialize()`, `Start()`, `Tick()` или `Dispose()` от контейнера без своего MonoBehaviour. Так зарегистрированы:
 
 - `YandexMetrica`: в `Initialize()` поднимает счётчик Метрики;
-- `EloraAdvertisingService` и `EloraPurchaseService`: в `Start()` ждут SDK (реклама скрывает баннер, если куплено «без рекламы», покупки восстанавливают невыданные товары), в `Dispose()` отменяют ожидание, реклама ещё отписывается от покупок.
+- `EloraPurchaseService`: в `Start()` ждёт SDK и восстанавливает невыданные товары, в `Dispose()` отменяет ожидание;
+- `EloraScreenBanner`: в `Start()` ждёт SDK и показывает баннер внизу экрана (прячет его, если куплено «без рекламы»), в `Dispose()` отменяет ожидание и отписывается от покупок.
 
 ### 3.4 Зависимости в MonoBehaviour
 
@@ -317,7 +322,7 @@ public class LoadLevelState : IPayloadState<int>
 |---|---|---|
 | `Bootstrap` | 0 | `BootstrapLifetimeScope` |
 | `Loading` | 1 | экран загрузки (задача владельца VEH-25), с 21.11.2026 оформлен как экран студии JTL и повторяет загрузчик страницы WebGL: `Main Camera`, `LoadingLifetimeScope`, `Canvas` с фоном `Background` (радиальный голубой градиент `Art/Branding/LoaderGradient.png`), логотипом `Logo` (`Art/Branding/JTLStudioLogo.png`, 480 × 480) и тонкой полосой загрузки `ProgressBar` 432 × 18 — `Slider`, синяя заливка на белой дорожке (`LoadingScreenView`). До этого на экране были название игры и мотороллер на фоне цвета песка. Показывается, пока грузится сцена `Game` |
-| `Game` | 2 | `Main Camera` (ортографическая, size 9,6, позиция (0, 0, -10), фон Solid Color цветом песка), `GameLifetimeScope`, мир `World` (трасса, гараж, зона переработки) и `Canvas` с HUD. Устройство в [Docs/TechPlan.md](Docs/TechPlan.md), раздел 4.6 |
+| `Game` | 2 | `Main Camera` (ортографическая, size 9,6, позиция (0, 0, -10), фон Solid Color цветом песка; `BannerSafeAreaView` поднимает её кадр над баннером рекламы, а `BackgroundCamera` чистит полосу под кадром), `GameLifetimeScope`, мир `World` (трасса, гараж, зона переработки) и `Canvas` с HUD. Устройство в [Docs/TechPlan.md](Docs/TechPlan.md), раздел 4.6 |
 
 Переход между сценами с экраном загрузки делает `LoadRunState`: сообщает прогресс через `LoadingProgress` (`Core/SceneManagement`, singleton корневого контейнера), грузит `Loading`, затем `Game` с прогрессом. `SceneLoader.LoadAsync` принимает `IProgress<float>` и нормирует прогресс Unity (0…0,9) к 0…1, по нему `LoadingScreenView` заполняет полосу.
 
@@ -359,6 +364,7 @@ Play Mode запускайте со сцены `Bootstrap`, переключат
 | `ISceneLoader` | `SceneLoader` | раздел 5 |
 | `IPlatformInitializer` | `EloraSdkInitializer` | раздел 4.1 |
 | `ITimeService` | `TimeService` | ниже |
+| `IClock`, `IPlatformPause` | `EloraClock`, `EloraPlatformPause` | [Офлайн-доход](Docs/Gameplay.md), раздел 11а |
 
 `ITimeService` отдаёт `DeltaTime` и `Time` из `UnityEngine.Time`. Смысл обёртки в том, что игровая логика не зависит от статики Unity: в тестах сервис подменяется, а замедление времени делается в одном месте.
 

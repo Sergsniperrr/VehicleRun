@@ -1,37 +1,17 @@
 using System;
-using System.Threading;
 using _Project.Core.Advertising;
-using _Project.Core.Platform;
 using _Project.Core.Purchasing;
-using Cysharp.Threading.Tasks;
 using Elora.SDK;
-using VContainer.Unity;
 
 namespace _Project.Infrastructure.EloraSdk
 {
-    public class EloraAdvertisingService : IAdvertisingService, IStartable, IDisposable
+    public class EloraAdvertisingService : IAdvertisingService
     {
-        private readonly IPlatformInitializer _platformInitializer;
         private readonly IPurchaseService _purchases;
-        private readonly CancellationTokenSource _lifetimeCancellation = new CancellationTokenSource();
 
-        public EloraAdvertisingService(IPlatformInitializer platformInitializer, IPurchaseService purchases)
+        public EloraAdvertisingService(IPurchaseService purchases)
         {
-            _platformInitializer = platformInitializer ?? throw new ArgumentNullException(nameof(platformInitializer));
             _purchases = purchases ?? throw new ArgumentNullException(nameof(purchases));
-        }
-
-        public void Start()
-        {
-            _purchases.Changed += OnPurchasesChanged;
-            ApplyBannerPolicyWhenReady(_lifetimeCancellation.Token).Forget();
-        }
-
-        public void Dispose()
-        {
-            _purchases.Changed -= OnPurchasesChanged;
-            _lifetimeCancellation.Cancel();
-            _lifetimeCancellation.Dispose();
         }
 
         public void ShowInterstitial()
@@ -60,26 +40,6 @@ namespace _Project.Infrastructure.EloraSdk
 
                 closed?.Invoke();
             });
-        }
-
-        private async UniTaskVoid ApplyBannerPolicyWhenReady(CancellationToken cancellationToken)
-        {
-            await _platformInitializer.InitializeAsync(cancellationToken);
-
-            ApplyBannerPolicy();
-        }
-
-        private void ApplyBannerPolicy()
-        {
-            if (_purchases.AdsDisabled)
-            {
-                EloraSDK.Ads.HideBanner();
-            }
-        }
-
-        private void OnPurchasesChanged()
-        {
-            ApplyBannerPolicy();
         }
     }
 }

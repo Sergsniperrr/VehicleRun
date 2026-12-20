@@ -418,6 +418,37 @@ Assets/_Project/Scripts/Runtime/UI/
 
 ---
 
+## 11а. Офлайн-доход: OfflineIncome
+
+**`OfflineIncome(EconomyConfig, IncomeService, Wallet, IClock)`** (`Features/Offline`, задача 2.5, ГДД 16) считает, сколько игрок заработал, пока его не было, и держит награду до того, как он её заберёт.
+
+| Член | Что значит |
+|---|---|
+| `LastActiveUnixSeconds` | момент, с которого считается отсутствие. Приходит из сейва, обновляется при уходе в фон и после начисления |
+| `PendingCoins`, `PendingRewardId` | незабранная награда и её id вида `offline.<время ухода>`. Лежат в сейве, поэтому перезапуск не выдаёт награду второй раз |
+| `HasPendingReward` | есть незабранная награда |
+| `CurrentUnixSeconds` | текущее время по `IClock` |
+| `MarkActive()` | «игрок здесь»: сдвигает `LastActiveUnixSeconds` на сейчас |
+| `Evaluate()` | считает награду за отсутствие |
+| `Claim(multiplier)` | начисляет `PendingCoins × multiplier` в `Wallet` и очищает награду. Множитель 1 — кнопка «Забрать», 2 — реклама за удвоение |
+| События `RewardReady`, `RewardClaimed(coins)` | по ним `SaveScheduler` пишет сейв как важное изменение |
+
+**Как считается награда.** `away = min(сейчас − LastActiveUnixSeconds, Offline Max Away Seconds)`; при `away` меньше `Offline Min Away Seconds` награды нет. Иначе `награда = R × away × Offline Income Rate`, где `R` — `CalculateIncomePerSecondWithoutTurbo()`: турбо и ускорение тапом в офлайн не входят. Дробная часть отбрасывается, нулевая награда не создаётся (пустая трасса ничего не приносит). Числа — `EconomyConfig` ([Configs.md](Configs.md), раздел 2): 60 секунд, 4 часа, 50%.
+
+Новая награда прибавляется к незабранной, а не затирает её.
+
+**Когда вызывается `Evaluate`:**
+- `GameSession.Open()` для загруженной игры (в новой игре офлайна нет);
+- `OfflinePauseWatcher` при возврате из фона.
+
+**`OfflinePauseWatcher(IPlatformPause, OfflineIncome)`** — entry point `GameLifetimeScope`. Уход в фон → `MarkActive()` (запоминает точное время ухода), возврат → `Evaluate()`. `IPlatformPause` (`Core/Platform`, реализация `EloraPlatformPause`) считает игру ушедшей, только когда среди источников паузы SDK есть `Focus` или `Platform`: пауза на рекламе и оплате офлайном не считается.
+
+**`IClock`** (`Core/Time`, реализация `EloraClock`) отдаёт `EloraSDK.Time.Now` — на площадках с серверным временем это защищает от перевода часов на устройстве. До создания SDK возвращает `DateTimeOffset.UtcNow`.
+
+**Окно возврата** — `OfflineWindow` в `Canvas/Windows/Offline` сцены `Game`: сумма, кнопка «Забрать» и кнопка «×2 за рекламу» (ревард `offline_double` через `AdPresenter`). Окно открывает `OfflineNotice`, как только появилась награда; закрытие окна равно «Забрать». Пока окно открыто, поле закрыто очередью окон.
+
+---
+
 ## 12. Гараж: виды и жесты
 
 Виды гаража — MonoBehaviour в `Features/Garage`: они рисуют `GarageBoard` и ловят касания. Что делает каждый жест, решает plain C# класс `GarageGestures`, его проверяют EditMode-тесты.
@@ -540,7 +571,7 @@ Assets/_Project/Scripts/Runtime/UI/
 | `CoinsView` | `Canvas/Hud/Coins/Value` | `Wallet.Coins` коротко (`FormatShort`), обновляет по `CoinsChanged`. Блок `Coins` (монета и число, `HorizontalLayoutGroup` с `ContentSizeFitter`) закреплён левым краем: pivot (0; 0,5), позиция (−117,63; −95). Длинное число растёт только вправо, монета стоит на месте (задача владельца VEH-24, 17.11.2026) |
 | `IncomeView` | `Canvas/Hud/Income` | «+» и доход трассы с турбо `CalculateIncomePerSecond` через `CoinsFormatter.FormatIncome`. Обновляет по `VehicleSent`, `VehicleReturned`, `TurboStarted` и `TurboEnded`. Пока турбо действует, справа от текста стоит значок «2X» `TurboBadge` (`UI_2x05`, 70 × 49). Ширина дохода меняется, поэтому вид ставит значок по правому краю текста с отступом `Turbo Badge Gap` = 10 |
 | `PlayerLevelView` | `Canvas/Hud/RankProgress` | уровень игрока на значке `RankBadge`, надпись «опыт/нужно» (например «3/12») и заполнение полоски: `Slider.value` = `PlayerLevel.LevelProgress`, то есть прогресс текущего уровня (с 16.11.2026 полоска — компонент `Slider` на `RankProgress`, до этого вид менял `Image.fillAmount`) (задача VEH-3, до 13.11.2026 вид назывался `RankProgressView` и показывал K и «K/20»). При старте полоска ставится сразу, по `ExperienceChanged` доезжает до нового значения за `Fill Seconds` = 0,4 секунды (DOTween, unscaled time); на новом уровне она сначала сбрасывается в ноль. Слайдер без ручки, от 0 до 1, слева направо, `Interactable` выключен, рамка и заполнение не ловят касаний. Рамка — `Slider_Level02_Bg_Demo` (Sliced) на самом `RankProgress`, внутри `Fill Area` 219 × 40 и в ней `Fill` — `Slider_Level02_Fill01_Blue` (Sliced), его растягивает слайдер; надпись лежит поверх |
-| `BoxButtonView` | `Canvas/Hud/BoxButton` | машину ранга кнопки `RankProgress.QuickBuyRank` (`Icon`), значок ранга цветом `BadgeColor` (`Rank`) и цену `BoxPrice` коротко (`Price`, шрифт сжимается под длинное число). Обновляет по `RankUnlocked` и `GarageBoard.BoxPlaced`. Нажатие вызывает `BoxDelivery.BuyBox()` |
+| `BoxButtonView` | `Canvas/Hud/BoxButton` | машину ранга кнопки `RankProgress.QuickBuyRank` (`Icon`), значок ранга цветом `BadgeColor` (`Rank`) и цену `BoxPrice` коротко (`Price`, шрифт сжимается под длинное число). Обновляет по `RankUnlocked` и `GarageBoard.BoxPlaced`. Нажатие вызывает `BoxDelivery.BuyBox()`. Рекламу кнопка не показывает: с 20.12.2026 интерстишел остался только в магазине ([Analytics-Ads-Saves.md](Analytics-Ads-Saves.md), раздел 3.3) |
 | `FreeBoxView` | `Canvas/Hud/BoxButton/FreeBox` | таймер бесплатной поставки: круг `Fill` заполняется по `FreeBoxProgress`, внутри оставшиеся секунды с округлением вверх. При готовой поставке (`HasReadyDelivery`: коробка ждёт свободной полки) вместо секунд восклицательный знак `Waiting`, а круг `Fill` красный (`_alertColor`); иначе зелёный (`_normalColor`). Как освободится полка, коробка встаёт на место и круг снова зелёный. Цвета — поля компонента. Читает `BoxDelivery` каждый кадр |
 | `TurboButtonView` | `Canvas/Hud/TurboButton` | иконка яркая, когда турбо действует или его можно включить (`CanStartTurbo`), иначе затемнена цветом `Locked Tint` (0,45 серого). Пока K ниже `TurboConfig.UnlockRank` = 3, поверх замок `Lock` с подписью «Ранг 3» (ключ `ui.common.rank`). В правом верхнем углу круглый таймер `Timer`, как у бесплатной поставки: пока турбо действует, жёлтый круг `Fill` убывает по `RemainingProgress`, во время отката белый растёт по `CooldownProgress`. Внутри оставшееся время «м:сс» с округлением вверх, шрифт сжимается под длинное время. У готового турбо таймера нет. Читает `TurboService` каждый кадр. Нажатие (задача VEH-31): по `TurboService.CheckStart()` при `None` показывает ревард-рекламу (`IAdvertisingService.ShowRewarded`, id `turbo`) и запускает `StartTurbo()` только после просмотра; при `TrackEmpty` — надпись «Отправьте машину на трассу»; при замке и таймере ничего. Иконка кнопки — видео-значок `ItemIcon_Video` (вёрстка владельца) |
 | `BestLineupButtonView` | `Canvas/Hud/BestLineupButton` | кнопка «Лучший состав» (ключ `ui.hud.best_lineup`), нажатие вызывает `TrackRoster.ApplyBestLineup()` (раздел 9) |
@@ -594,7 +625,7 @@ Assets/_Project/Scripts/Runtime/UI/
 **Магазин: `ShopWindow`** (08.11.2026, ГДД 1.11, по снимкам референса). Наследник `Window`, поля `Row Prefab` (префаб `Prefabs/UI/ShopRow`), `Rows Root` (`Scroll/Viewport/Content`), `Scroll`, `Failure Message` и `Failure Message Rise` = 110.
 - **Строки.** При первом `Show()` окно создаёт строку на каждый ранг каталога через `IObjectResolver.Instantiate` и подписывается на `ShopRowView.BuyClicked`. Строки не пересоздаются, при каждом показе они обновляются: магазин модальный, пока он открыт, ранги не открываются.
 - **Что в строке** (`ShopRowView`). Открытый ранг (`RankProgress.IsRankUnlocked`) — вид сбоку машины, значок ранга цветом `BadgeColor` и название (`ShowVehicle`). Неоткрытый — тот же спрайт чёрным цветом, без названия и значка (`ShowSilhouette`). Ранг на продаже (`BoxDelivery.IsRankForSale`) — кнопка `ButtonBuy` с монетой и ценой коротко (`ShowPrice`). Остальные — серая кнопка `ButtonLock` с тёмным замком и номером ранга, кнопка не нажимается (`ShowLock`). Цвет кнопки в выключенном состоянии белый, чтобы серый спрайт не тускнел ещё раз. Если монет на коробку не хватает (`BoxDelivery.GetMissingCoins(rank)` больше 0), кнопка с ценой тоже серая и не нажимается, монета и цена на ней видны (задача владельца VEH-13, 17.11.2026). Пока магазин открыт, окно слушает `Wallet.CoinsChanged` и обновляет кнопки всех строк: доход трассы идёт и за окном, кнопка оживает, как только монет хватило. Поэтому отказ «Не хватает N» в магазине больше не всплывает, остался только «Освободите место».
-- **Покупка.** Нажатие вызывает `BoxDelivery.BuyBox(rank)`. Успех обновляет цену этой строки, баланс сверху обновляет его `CoinsView`. Отказ показывает `FailureMessage` по центру рамки, на `Failure Message Rise` выше кнопки нажатой строки: текст тот же, что у кнопки коробки.
+- **Покупка.** Нажатие вызывает `BoxDelivery.BuyBox(rank)`. Успех обновляет цену этой строки, баланс сверху обновляет его `CoinsView`. Отказ показывает `FailureMessage` по центру рамки, на `Failure Message Rise` выше кнопки нажатой строки: текст тот же, что у кнопки коробки. После успешной покупки окно зовёт `AdPresenter.TryShowInterstitial()`, если обучение не идёт: это единственное место в игре, откуда показывается интерстишел (20.12.2026). Перед отказом реклама не играет.
 - **Прокрутка.** После показа окно перестраивает раскладку `LayoutRebuilder.ForceRebuildLayoutImmediate` и ставит `Content` так, чтобы строка старшего ранга на продаже (`RankProgress.ShopMaxRank`) стояла посередине видимой области, в пределах прокрутки. Позиция задаётся через `anchoredPosition`, а не `verticalNormalizedPosition`: в кадр показа рамка ещё почти нулевого масштаба.
 - **Скидочные кнопки за рекламу** (задача владельца VEH-30, 19.11.2026). При открытии окно спрашивает `ShopRewards.IsReady`; если откат прошёл, на строках с покупаемыми машинами (ранг до `ShopMaxRank`, те же строки с зелёной кнопкой покупки, `ShopWindow.SellableRanks`) появляются до двух рекламных кнопок (`ShopRowView` — контейнер `RewardAd`, кнопка `RewardButton`, подпись `Discount`). На строках с заблокированной кнопкой (открытая, но ещё не продаётся машина) рекламных кнопок нет. Кнопка «беспл.» (`shop.reward.free`) даёт машину строки бесплатно, кнопка «−50%» — со скидкой; метки ставит `ShopWindow` (`ShowRewardButtons`). Размещение считает `ShopRewards.SelectOffer` по списку покупаемых рангов сверху вниз (раскладка ниже). Нажатие (`OnRowRewardClicked`): если свободных полок нет, реклама не показывается, а над строкой всплывает «Освободите место» — как у кнопки покупки (проверка `BoxDelivery.HasFreeSlot`); иначе показывается ревард-реклама (`IAdvertisingService.ShowRewarded`, id `shop_discount`), и после просмотра `ShopRewards.ClaimFree`/`ClaimDiscount` выдаёт коробку, обе кнопки гаснут и начинается откат. Пока окно открыто, при изменении баланса обновляются цены строк, но набор рекламных кнопок пересчитывается только при открытии. Кнопка `RewardButton` пульсирует (DOTween, unscaled). Пока откат идёт, кнопок нет.
 
@@ -655,8 +686,6 @@ Assets/_Project/Scripts/Runtime/UI/
 
 Сейв — один объект `GameSave` в `EloraSDK.Data` под ключом `progress.state`, рядом резервная копия `progress.backup` (решение 9 тех.плана). Модель лежит в `Core/Save`: её видят и `Features`, и хранилище в `Infrastructure`. Это DTO с открытыми полями, их пишет `JsonUtility`.
 
-**Временно отключено 25.11.2026 по просьбе владельца.** Поле `_isProgressPersistenceEnabled` в `EloraProgressStorage` сейчас равно `false`: чтение обоих ключей возвращает отсутствие сейва, запись в них не выполняется. Каждый запуск начинается с новой игры и обучения. Уже лежащие в `EloraSDK.Data` `progress.state` и `progress.backup` не удаляются и не меняются; после возврата поля в `true` снова загрузится прежний прогресс. Хранилище настроек звука работает отдельно.
-
 **Что хранится** (ГДД 21 в объёме этапа 1):
 
 | Поле | Что значит |
@@ -678,6 +707,8 @@ Assets/_Project/Scripts/Runtime/UI/
 | `CatalogSeenRank` | старший ранг, который игрок видел в каталоге (`CatalogNews.SeenRank`, задача VEH-17). 0 значит сейв до VEH-17: тогда новости считаются виденными |
 | `TotalEarnedCoins` | всего заработано монет за игру (`Wallet.TotalEarned`, задача VEH-19). 0 в старом сейве поднимается до текущего баланса при восстановлении |
 | `TutorialStep` | шаг обучения `TutorialService.Step` (задача 2.3). 0 — обучение пройдено (и сейв до 2.3 читается как завершивший обучение) |
+| `LastActiveUnixSeconds` | время последней записи сейва, от него считается отсутствие (задача 2.5). 0 в старом сейве значит «офлайн не начислять» |
+| `PendingOfflineCoins`, `PendingOfflineRewardId` | незабранная офлайн-награда и её id. Пусто — награды нет |
 
 Машина и коробка хранят `VehicleId`, а не ранг: ранг берётся из каталога. Поэтому числа `BoxSource` закреплены явно (`Free = 0`, `Purchased = 1`, `Tutorial = 2`, `Emergency = 3`), их нельзя переставлять. Сейв без полей турбо (записанный до задачи 2.4) читается: `JsonUtility` ставит им 0, и турбо готово. Так же читается сейв без `ClaimedMilestoneRanks` (до 09.11.2026): поле инициализировано пустым массивом, поэтому для старого сейва забранных порогов нет. Сейв без `PlayerLevel` (до 13.11.2026) тоже читается: `SaveLevelResolver` берёт для него наименьший уровень, при котором хватает полок для занятых слотов и мест трассы для бегунов, опыт 0, все награды считаются забранными. Так же читается сейв без `CatalogSeenRank` и `TotalEarnedCoins` (до 18.11.2026): 0 в них `JsonUtility` ставит сам, `CatalogNews` трактует 0 как «всё виденное», а `Wallet` поднимает «всего заработано» до текущего баланса. Так же читается сейв без `TutorialStep` (до задачи 2.3): 0 значит пройденное обучение, существующему игроку оно не показывается. Поэтому `SchemaVersion` осталась 1. Поля наград, офлайна, кубков и `lastActiveUtc` добавят задачи 2.5 и 3.4.
 

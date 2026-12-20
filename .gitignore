@@ -118,3 +118,6 @@ InitTestScene*.unity*
 # Платный пак Asset Store, в публичный репозиторий не кладём
 /Assets/Layer Lab/
 /Assets/Layer Lab.meta
+
+# Local build output
+/Builds/

@@ -3,6 +3,7 @@ using _Project.Core.Save;
 using _Project.Core.Time;
 using _Project.Features.Boxes;
 using _Project.Features.Garage;
+using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Track;
 using _Project.Features.Turbo;
@@ -25,6 +26,7 @@ namespace _Project.Features.Save
         private readonly PlayerLevel _playerLevel;
         private readonly CatalogNews _catalogNews;
         private readonly TutorialService _tutorial;
+        private readonly OfflineIncome _offline;
         private readonly ITimeService _time;
 
         private bool _isWriting;
@@ -41,6 +43,7 @@ namespace _Project.Features.Save
             PlayerLevel playerLevel,
             CatalogNews catalogNews,
             TutorialService tutorial,
+            OfflineIncome offline,
             ITimeService time)
         {
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
@@ -52,6 +55,7 @@ namespace _Project.Features.Save
             _playerLevel = playerLevel ?? throw new ArgumentNullException(nameof(playerLevel));
             _catalogNews = catalogNews ?? throw new ArgumentNullException(nameof(catalogNews));
             _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
+            _offline = offline ?? throw new ArgumentNullException(nameof(offline));
             _time = time ?? throw new ArgumentNullException(nameof(time));
         }
 
@@ -77,6 +81,8 @@ namespace _Project.Features.Save
             _playerLevel.RewardClaimed += OnRewardClaimed;
             _catalogNews.Seen += OnCatalogSeen;
             _tutorial.StepChanged += OnTutorialStepChanged;
+            _offline.RewardReady += OnOfflineRewardChanged;
+            _offline.RewardClaimed += OnOfflineRewardClaimed;
         }
 
         public void LateTick()
@@ -120,6 +126,8 @@ namespace _Project.Features.Save
             _playerLevel.RewardClaimed -= OnRewardClaimed;
             _catalogNews.Seen -= OnCatalogSeen;
             _tutorial.StepChanged -= OnTutorialStepChanged;
+            _offline.RewardReady -= OnOfflineRewardChanged;
+            _offline.RewardClaimed -= OnOfflineRewardClaimed;
         }
 
         private void Write(bool isImportant)
@@ -200,6 +208,16 @@ namespace _Project.Features.Save
         }
 
         private void OnTutorialStepChanged()
+        {
+            MarkImportantChange();
+        }
+
+        private void OnOfflineRewardChanged()
+        {
+            MarkImportantChange();
+        }
+
+        private void OnOfflineRewardClaimed(long coins)
         {
             MarkImportantChange();
         }

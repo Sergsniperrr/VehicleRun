@@ -58,7 +58,9 @@ namespace _Project.Composition
             builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
             builder.Register<EloraLeaderboardService>(Lifetime.Singleton).As<ILeaderboardService>();
             builder.RegisterEntryPoint<EloraPurchaseService>().As<IPurchaseService>();
-            builder.RegisterEntryPoint<EloraAdvertisingService>().As<IAdvertisingService>();
+            builder.Register<EloraAdvertisingService>(Lifetime.Singleton).As<IAdvertisingService>();
+            builder.Register<StickyBannerMetrics>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<EloraScreenBanner>().As<IScreenBanner>();
         }
 
         private void RegisterServices(IContainerBuilder builder)
@@ -68,6 +70,8 @@ namespace _Project.Composition
             builder.Register<AudioService>(Lifetime.Singleton).As<IAudioService>();
             builder.Register<UnityRandomSource>(Lifetime.Singleton).As<IRandomSource>();
             builder.Register<TimeService>(Lifetime.Singleton).As<ITimeService>();
+            builder.Register<EloraClock>(Lifetime.Singleton).As<IClock>();
+            builder.RegisterEntryPoint<EloraPlatformPause>().As<IPlatformPause>();
             builder.Register<AvatarLoader>(Lifetime.Singleton).As<IAvatarLoader>();
         }
 
