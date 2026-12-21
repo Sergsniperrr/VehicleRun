@@ -45,6 +45,9 @@ namespace _Project.Features.Boxes
             FreeBoxRemainingSeconds = economy.FreeBoxIntervalSeconds;
         }
 
+        public event Action<int, long, BoxSource> BoxBought;
+        public event Action<int, FailureReason> PurchaseFailed;
+
         public float FreeBoxRemainingSeconds { get; private set; }
         public float FreeBoxProgress => 1f - FreeBoxRemainingSeconds / _economy.FreeBoxIntervalSeconds;
         public bool HasReadyDelivery { get; private set; }
@@ -110,7 +113,7 @@ namespace _Project.Features.Boxes
         {
             if (IsRankForSale(rank) == false)
             {
-                return new CommandResult(FailureReason.BoxRankLocked);
+                return Reject(rank, FailureReason.BoxRankLocked);
             }
 
             if (HasReadyDelivery)
@@ -120,16 +123,19 @@ namespace _Project.Features.Boxes
 
             if (_garage.TryFindFreeSlot(out int slot) == false)
             {
-                return new CommandResult(FailureReason.NoFreeSlot);
+                return Reject(rank, FailureReason.NoFreeSlot);
             }
 
-            if (_wallet.TrySpend(_pricing.GetPrice(rank)) == false)
+            long price = _pricing.GetPrice(rank);
+
+            if (_wallet.TrySpend(price) == false)
             {
-                return new CommandResult(FailureReason.NotEnoughCoins);
+                return Reject(rank, FailureReason.NotEnoughCoins);
             }
 
             _pricing.RecordPurchase(rank);
             PlaceBox(slot, BoxSource.Purchased, rank);
+            BoxBought?.Invoke(rank, price, BoxSource.Purchased);
 
             return new CommandResult(FailureReason.None);
         }
@@ -180,16 +186,19 @@ namespace _Project.Features.Boxes
 
             if (_garage.TryFindFreeSlot(out int slot) == false)
             {
-                return new CommandResult(FailureReason.NoFreeSlot);
+                return Reject(rank, FailureReason.NoFreeSlot);
             }
 
-            if (_wallet.TrySpend(GetDiscountedPrice(rank, discountPercent)) == false)
+            long price = GetDiscountedPrice(rank, discountPercent);
+
+            if (_wallet.TrySpend(price) == false)
             {
-                return new CommandResult(FailureReason.NotEnoughCoins);
+                return Reject(rank, FailureReason.NotEnoughCoins);
             }
 
             _pricing.RecordPurchase(rank);
             PlaceBox(slot, BoxSource.Purchased, rank);
+            BoxBought?.Invoke(rank, price, BoxSource.Purchased);
 
             return new CommandResult(FailureReason.None);
         }
@@ -220,6 +229,13 @@ namespace _Project.Features.Boxes
         private int PickFreeBoxRank()
         {
             return _random.Range(_progress.FreeBoxLowestRank, _progress.FreeBoxHighestRank);
+        }
+
+        private CommandResult Reject(int rank, FailureReason failureReason)
+        {
+            PurchaseFailed?.Invoke(rank, failureReason);
+
+            return new CommandResult(failureReason);
         }
 
         private void CheckRank(int rank)

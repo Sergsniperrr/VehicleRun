@@ -17,6 +17,10 @@ namespace _Project.Features.Ads
             _economy = economy ?? throw new ArgumentNullException(nameof(economy));
         }
 
+        public event Action<string> RewardedShown;
+        public event Action<string> RewardEarned;
+        public event Action InterstitialShown;
+
         public bool IsInterstitialReady => _secondsSinceInterstitial >= _economy.InterstitialCooldownSeconds;
 
         public void Advance(float deltaTime)
@@ -31,7 +35,8 @@ namespace _Project.Features.Ads
 
         public void ShowRewarded(string rewardId, Action rewarded, Action closed)
         {
-            _advertising.ShowRewarded(rewardId, rewarded, () => OnRewardedClosed(closed));
+            RewardedShown?.Invoke(rewardId);
+            _advertising.ShowRewarded(rewardId, () => OnRewarded(rewardId, rewarded), () => OnRewardedClosed(closed));
         }
 
         public bool TryShowInterstitial()
@@ -43,8 +48,15 @@ namespace _Project.Features.Ads
 
             _secondsSinceInterstitial = 0f;
             _advertising.ShowInterstitial();
+            InterstitialShown?.Invoke();
 
             return true;
+        }
+
+        private void OnRewarded(string rewardId, Action rewarded)
+        {
+            RewardEarned?.Invoke(rewardId);
+            rewarded?.Invoke();
         }
 
         private void OnRewardedClosed(Action closed)

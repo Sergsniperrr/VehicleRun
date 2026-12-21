@@ -3,6 +3,7 @@ using _Project.Composition.Startup;
 using _Project.Core.Audio;
 using _Project.Core.Configs;
 using _Project.Features.Ads;
+using _Project.Features.Analytics;
 using _Project.Features.Boxes;
 using _Project.Features.Collector;
 using _Project.Features.Economy;
@@ -108,6 +109,8 @@ namespace _Project.Composition
             builder.RegisterEntryPoint<OfflinePauseWatcher>();
             builder.RegisterEntryPoint<EconomyTicker>();
             builder.RegisterEntryPoint<LeaderboardScoreSubmitter>().AsSelf();
+            builder.Register<PlayerSnapshots>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<GameAnalytics>();
         }
 
         private void RegisterSave(IContainerBuilder builder)
@@ -144,6 +147,7 @@ namespace _Project.Composition
             builder.Register<UiSounds>(Lifetime.Singleton);
             builder.Register<WindowQueue>(Lifetime.Singleton).AsSelf().As<IFieldInputBlocker>();
             builder.RegisterEntryPoint<WindowGameplayReporter>();
+            builder.RegisterEntryPoint<WindowAnalytics>();
             builder.RegisterInstance(_recycleConfirmWindow).As<IRecycleConfirmation>();
             builder.RegisterInstance(_vehicleCardWindow).As<IVehicleCard>();
         }

@@ -16,8 +16,8 @@ Elora SDK 1.7.2 (пакет `com.elora.sdk`), контейнер зависим�
 Assets/_Project/Scripts/Runtime/
 ├── Core/                          сборка _Project.Core, на Elora SDK НЕ ссылается
 │   ├── Advertising/IAdvertisingService.cs
-│   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs, IAnalyticsTracker.cs
-│   ├── Analytics/Events/GameReadyEvent.cs, GameplayStartedEvent.cs, GameplayStoppedEvent.cs
+│   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs, IAnalyticsTracker.cs, PlayerSnapshot.cs
+│   ├── Analytics/Events/ события хода игры и игровые события (раздел 2.6)
 │   ├── Purchasing/IPurchaseService.cs
 │   ├── Leaderboards/ILeaderboardService.cs, LeaderboardRow.cs, LeaderboardTable.cs
 │   ├── Save/IProgressStorage.cs, GameSave.cs и вложенные DTO
@@ -30,8 +30,13 @@ Assets/_Project/Scripts/Runtime/
 │   ├── EloraSdk/EloraProgressStorage.cs
 │   ├── EloraSdk/EloraLeaderboardService.cs
 │   └── EloraSdk/EloraSdkInitializer.cs
+├── Features/                      сборка _Project.Features
+│   └── Analytics/GameAnalytics.cs, PlayerSnapshots.cs
+├── UI/                            сборка _Project.UI
+│   └── Windows/WindowAnalytics.cs, WindowGameplayReporter.cs
 └── Composition/
     ├── RootLifetimeScope.cs       здесь регистрируются все сервисы
+    ├── GameLifetimeScope.cs       здесь регистрируются сборщики событий
     └── Startup/                   BootstrapState → LoadRunState → RunState
 ```
 
@@ -171,7 +176,7 @@ _analytics.ReportEvent(new LevelCompletedEvent(_levelIndex, _session.CurrentDama
 
 *Пример условный: в вашем проекте имена, параметры и логика могут отличаться.*
 
-Всё. Регистрировать событие в контейнере не нужно, оно создаётся обычным `new`.
+Всё. Регистрировать событие в контейнере не нужно, оно создаётся обычным `new`. Если событию нужны общие поля (раздел 2.6), первым параметром берите `PlayerSnapshot` и начинайте `Report` со строки `Dictionary<string, string> data = _snapshot.ToData();`, а отправляйте событие из `GameAnalytics`, а не из игровой механики: механика поднимает обычное C#-событие, аналитика на него подписывается.
 
 > **А когда добавлять новый метод в `IAnalyticsReporter`?** Почти никогда. Свой метод нужен, только если событие должно уйти в особый метод SDK, как `GameplayStarted`, который площадка понимает по-своему. Обычные игровые события отправляйте через `ReportDesignEvent`, иначе интерфейс разрастётся до сотни методов.
 >
@@ -207,7 +212,50 @@ public void ReportDesignEvent(string eventName, Dictionary<string, string> event
 
 **Что было.** До перехода на RuStore свои цели уходили в Яндекс.Метрику: класс `YandexMetrica` поднимал счётчик через `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib`, номер счётчика задавался на префабе `RootLifetimeScope`. На Android этот путь не работает — `[DllImport("__Internal")]` есть только в WebGL, — поэтому класс, jslib и поле на префабе убраны. Веб-Метрика и AppMetrica это разные системы: поле `Yandex Metrica Counter` в конфигурации площадки к AppMetrica отношения не имеет и оставлено пустым.
 
-**Чего ещё нет.** Самих игровых событий: в `Core/Analytics/Events` лежат только три события хода игры. Список целей из ГДД 22 с общими полями — остаток задачи 4.4.
+**Какие события шлёт игра** — раздел 2.6, воронка отвалов — раздел 2.7.
+
+### 2.6 Какие события шлёт игра
+
+Общие поля есть у каждого события: их кладёт `PlayerSnapshot` (`Core/Analytics`), а снимок делает `PlayerSnapshots` (`Features/Analytics`) в момент отправки.
+
+| Поле | Что в нём |
+|---|---|
+| `max_rank` | высший открытый ранг машины, `RankProgress.MaxRank` |
+| `level` | уровень игрока |
+| `coins` | монеты в кошельке |
+| `minutes` | полные минуты с начала сессии |
+
+Почти все события собирает `GameAnalytics` (`Features/Analytics`): он подписан на игровые системы и создаёт классы событий из `Core/Analytics/Events`. Исключение — окна: их считает `WindowAnalytics` (`UI/Windows`), потому что очередь окон живёт в сборке `UI`.
+
+| Событие | Когда | Свои поля |
+|---|---|---|
+| `game_start` | старт игровой сцены | `new_player`, `save` (`new`, `loaded`, `backup`, `broken`) |
+| `tutorial_1_send_to_track` … `tutorial_9_collector` | игрок вошёл в шаг обучения | `step` |
+| `tutorial_done` | обучение кончилось | `last_step`, `skipped` |
+| `rank_reached` | открыт новый ранг машины | `rank` |
+| `level_reached` | новый уровень игрока | — |
+| `box_bought` | коробка куплена за монеты | `rank`, `price`, `source` |
+| `box_buy_failed` | покупка отклонена | `rank`, `reason` (`not_enough_coins`, `no_free_slot`, `rank_locked`) |
+| `vehicle_recycled` | машина переработана | `rank` |
+| `turbo_started` | включено турбо | — |
+| `milestone_claimed` | забран кубок за ранг | `rank` |
+| `offline_shown` | посчитан офлайн-доход | `reward` |
+| `offline_claimed` | офлайн-доход забран | `reward` |
+| `ad_shown` | показана реклама | `format` (`rewarded`, `interstitial`), `placement` |
+| `ad_reward_earned` | награда за ролик выдана | `placement` |
+| `window_opened` | открыто окно | `window` (имя класса без суффикса `Window`, строчными) |
+
+`placement` у ревардов — это id награды из вызова `AdPresenter.ShowRewarded`, у интерстишела всегда `shop`: другого места показа в игре нет (раздел 3).
+
+### 2.7 Воронка отвалов
+
+Первая сессия читается по шагам обучения: игрок, который ушёл на третьем шаге, прислал `game_start`, `tutorial_1_send_to_track`, `tutorial_2_open_box`, `tutorial_3_merge` и больше ничего. Шаги вынесены в отдельные имена событий именно ради воронки: в отчёте AppMetrica их можно поставить шагами друг за другом, не настраивая условия по параметрам.
+
+Порядок шагов: отправить машину на трассу → открыть коробку → слить две машины → улучшить трассу → купить коробку → переработать машину → подтвердить переработку → тап по машине на трассе → собрать заряд коллектора. Дальше `tutorial_done`, где `skipped` отделяет «прошёл» от «пропустил», а `last_step` показывает, на каком шаге нажали «пропустить».
+
+После обучения воронка идёт по `rank_reached` с полем `rank`: это ответ на вопрос, до какого ранга игрок дожил. Сегменты по `max_rank`, `level` и `minutes` есть у любого события, поэтому отвал на конкретной покупке или рекламе тоже виден.
+
+Чего в воронке пока нет: событий конца сессии (их шлёт сам SDK как `GameplayStopped`) и подсказок при бездействии (задача VEH-57) — когда они появятся, под них нужно отдельное событие.
 
 ---
 
