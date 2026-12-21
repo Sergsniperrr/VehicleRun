@@ -1,7 +1,10 @@
+using System;
 using _Project.Features.Garage;
+using _Project.UI.Viewport;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace _Project.UI.Tutorial
 {
@@ -12,6 +15,7 @@ namespace _Project.UI.Tutorial
         [SerializeField] private RectTransform _area;
         [SerializeField] private TMP_Text _caption;
         [SerializeField] private CanvasGroup _dim;
+        [SerializeField] private BannerStripDim _bannerStrip;
         [SerializeField] private RectTransform _hand;
         [SerializeField] private int _focusSortingOrder = 20;
         [SerializeField] private Vector2 _handOffset = new Vector2(24f, -24f);
@@ -29,6 +33,7 @@ namespace _Project.UI.Tutorial
         private readonly TutorialWorldFocus _secondWorldFocus = new TutorialWorldFocus();
 
         private Camera _uiCamera;
+        private Color _dimColor;
         private int _focusSortingLayerId;
         private TutorialFocusTarget _focused;
         private GarageSlotView _brightenedSlot;
@@ -44,6 +49,20 @@ namespace _Project.UI.Tutorial
             Canvas canvas = GetComponentInParent<Canvas>();
             _uiCamera = canvas.rootCanvas.worldCamera;
             _focusSortingLayerId = canvas.sortingLayerID;
+
+            if (_bannerStrip == null)
+            {
+                throw new InvalidOperationException(nameof(_bannerStrip));
+            }
+
+            Image dimImage = _dim.GetComponent<Image>();
+
+            if (dimImage == null)
+            {
+                throw new InvalidOperationException(nameof(dimImage));
+            }
+
+            _dimColor = dimImage.color;
         }
 
         private void OnDisable()
@@ -52,6 +71,7 @@ namespace _Project.UI.Tutorial
             _press?.Kill();
             _drag?.Kill();
             _dimFade?.Kill();
+            _bannerStrip.Hide();
         }
 
         public void Show(string caption, bool isTyped)
@@ -280,11 +300,21 @@ namespace _Project.UI.Tutorial
             _dimFade?.Kill();
             _dim.gameObject.SetActive(isShown);
 
-            if (isShown)
+            if (isShown == false)
             {
-                _dim.alpha = 0f;
-                _dimFade = DOTween.To(() => _dim.alpha, value => _dim.alpha = value, 1f, _dimFadeDuration).SetUpdate(true).SetLink(_dim.gameObject);
+                _bannerStrip.Hide();
+
+                return;
             }
+
+            ApplyDimAlpha(0f);
+            _dimFade = DOTween.To(() => _dim.alpha, ApplyDimAlpha, 1f, _dimFadeDuration).SetUpdate(true).SetLink(_dim.gameObject);
+        }
+
+        private void ApplyDimAlpha(float alpha)
+        {
+            _dim.alpha = alpha;
+            _bannerStrip.Show(_dimColor, alpha);
         }
     }
 }

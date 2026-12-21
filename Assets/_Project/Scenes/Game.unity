@@ -2051,6 +2051,7 @@ MonoBehaviour:
   _area: {fileID: 140025080}
   _caption: {fileID: 1213966108}
   _dim: {fileID: 1882680205}
+  _bannerStrip: {fileID: 1273602985}
   _hand: {fileID: 537087686}
   _focusSortingOrder: 20
   _handOffset: {x: -77.5, y: 7.75}
@@ -24796,6 +24797,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1273602984}
   - component: {fileID: 1273602983}
+  - component: {fileID: 1273602985}
   m_Layer: 0
   m_Name: BackgroundCamera
   m_TagString: Untagged
@@ -24869,6 +24871,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1273602985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273602982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77e06e1e621a443a9807c933a131d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1280267478
 GameObject:
   m_ObjectHideFlags: 0
