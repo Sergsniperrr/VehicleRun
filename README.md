@@ -126,7 +126,6 @@ protected override void Configure(IContainerBuilder builder)
 | `LoadingProgress` (сам класс) | `LoadingProgress` | Singleton | `RegisterServices` |
 | `IAudioService` | `AudioService` | Singleton | `RegisterServices` |
 | `ITimeService` | `TimeService` | Singleton | `RegisterServices` |
-| `IClock` | `EloraClock` (время площадки для офлайна) | Singleton | `RegisterServices` |
 | `IRandomSource` | `UnityRandomSource` | Singleton | `RegisterServices` |
 | `IAvatarLoader` | `AvatarLoader` (аватары лидерборда по URL) | Singleton | `RegisterServices` |
 | `YandexMetrica` (сам класс) | `YandexMetrica`, номер счётчика из поля `_yandexMetricaCounterId` | EntryPoint | `RegisterAnalytics` |
@@ -138,7 +137,6 @@ protected override void Configure(IContainerBuilder builder)
 | `IAdvertisingService` | `EloraAdvertisingService` | Singleton | `RegisterPlatform` |
 | `StickyBannerMetrics` (сам класс) | `StickyBannerMetrics` (высота баннера) | Singleton | `RegisterPlatform` |
 | `IScreenBanner` | `EloraScreenBanner` | EntryPoint | `RegisterPlatform` |
-| `IPlatformPause` | `EloraPlatformPause` (уход в фон и возврат) | EntryPoint | `RegisterPlatform` |
 | `IProgressStorage` | `EloraProgressStorage` | Singleton | `RegisterStorage` |
 | `ISettingsStorage` | `EloraSettingsStorage` | Singleton | `RegisterStorage` |
 | `IStateFactory` | `StateFactory` | Singleton | `RegisterStateMachine` |
@@ -364,7 +362,6 @@ Play Mode запускайте со сцены `Bootstrap`, переключат
 | `ISceneLoader` | `SceneLoader` | раздел 5 |
 | `IPlatformInitializer` | `EloraSdkInitializer` | раздел 4.1 |
 | `ITimeService` | `TimeService` | ниже |
-| `IClock`, `IPlatformPause` | `EloraClock`, `EloraPlatformPause` | [Офлайн-доход](Docs/Gameplay.md), раздел 11а |
 
 `ITimeService` отдаёт `DeltaTime` и `Time` из `UnityEngine.Time`. Смысл обёртки в том, что игровая логика не зависит от статики Unity: в тестах сервис подменяется, а замедление времени делается в одном месте.
 

@@ -28,9 +28,6 @@ MonoBehaviour:
   _rewardAdCooldownSeconds: 120
   _interstitialCooldownSeconds: 240
   _rewardAdDiscountPercent: 50
-  _offlineMinAwaySeconds: 60
-  _offlineMaxAwaySeconds: 14400
-  _offlineIncomeRate: 0.5
   _milestoneRewards:
   - _rank: 6
     _coins: 1900

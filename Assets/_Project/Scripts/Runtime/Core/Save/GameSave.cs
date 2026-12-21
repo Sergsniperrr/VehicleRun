@@ -28,8 +28,5 @@ namespace _Project.Core.Save
         public int CatalogSeenRank;
         public long TotalEarnedCoins;
         public int TutorialStep;
-        public long LastActiveUnixSeconds;
-        public long PendingOfflineCoins;
-        public string PendingOfflineRewardId = string.Empty;
     }
 }

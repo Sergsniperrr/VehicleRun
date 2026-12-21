@@ -6,7 +6,6 @@ using _Project.Features.Ads;
 using _Project.Features.Boxes;
 using _Project.Features.Commands;
 using _Project.Features.Economy;
-using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Save;
 using _Project.Features.Session;
@@ -29,7 +28,6 @@ namespace _Project.Features.Analytics
         private readonly ITimeService _time;
         private readonly BoxDelivery _delivery;
         private readonly AdPresenter _ads;
-        private readonly OfflineIncome _offline;
 
         private float _startTime;
         private int _lastTutorialStep;
@@ -43,8 +41,7 @@ namespace _Project.Features.Analytics
             Wallet wallet,
             ITimeService time,
             BoxDelivery delivery,
-            AdPresenter ads,
-            OfflineIncome offline)
+            AdPresenter ads)
         {
             _analytics = analytics ?? throw new ArgumentNullException(nameof(analytics));
             _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -55,7 +52,6 @@ namespace _Project.Features.Analytics
             _time = time ?? throw new ArgumentNullException(nameof(time));
             _delivery = delivery ?? throw new ArgumentNullException(nameof(delivery));
             _ads = ads ?? throw new ArgumentNullException(nameof(ads));
-            _offline = offline ?? throw new ArgumentNullException(nameof(offline));
         }
 
         public void Start()
@@ -75,7 +71,6 @@ namespace _Project.Features.Analytics
             _delivery.BoxBought += OnBoxBought;
             _delivery.PurchaseFailed += OnPurchaseFailed;
             _ads.RewardEarned += OnRewardEarned;
-            _offline.RewardClaimed += OnOfflineRewardClaimed;
         }
 
         public void Dispose()
@@ -85,7 +80,6 @@ namespace _Project.Features.Analytics
             _delivery.BoxBought -= OnBoxBought;
             _delivery.PurchaseFailed -= OnPurchaseFailed;
             _ads.RewardEarned -= OnRewardEarned;
-            _offline.RewardClaimed -= OnOfflineRewardClaimed;
         }
 
         private PlayerSnapshot Take()
@@ -218,11 +212,6 @@ namespace _Project.Features.Analytics
         private void OnRewardEarned(string rewardId)
         {
             Report(new AdRewardEarnedEvent(Take(), rewardId));
-        }
-
-        private void OnOfflineRewardClaimed(long coins)
-        {
-            Report(new OfflineRewardClaimedEvent(Take(), coins));
         }
     }
 }

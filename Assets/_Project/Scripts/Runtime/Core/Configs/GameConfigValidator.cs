@@ -231,21 +231,6 @@ namespace _Project.Core.Configs
             {
                 errors.Add(new ConfigError(economy, $"Скидка за рекламу {economy.RewardAdDiscountPercent}%, должна быть от 0 до 99"));
             }
-
-            if (economy.OfflineMinAwaySeconds < 0 || economy.OfflineMinAwaySeconds > economy.OfflineMaxAwaySeconds)
-            {
-                errors.Add(new ConfigError(economy, $"Порог офлайна {economy.OfflineMinAwaySeconds} секунд должен быть от 0 до предела {economy.OfflineMaxAwaySeconds}"));
-            }
-
-            if (economy.OfflineMaxAwaySeconds <= 0)
-            {
-                errors.Add(new ConfigError(economy, $"Предел офлайна {economy.OfflineMaxAwaySeconds} секунд, должен быть больше 0"));
-            }
-
-            if (economy.OfflineIncomeRate <= 0 || economy.OfflineIncomeRate > 1)
-            {
-                errors.Add(new ConfigError(economy, $"Доля офлайн-дохода {economy.OfflineIncomeRate}, должна быть больше 0 и не больше 1"));
-            }
         }
 
         private void ValidateBoxBasePrices(EconomyConfig economy, int maxRank, List<ConfigError> errors)

@@ -33,9 +33,6 @@ namespace _Project.Core.Economy
         [SerializeField] private float _rewardAdCooldownSeconds = 180f;
         [SerializeField] private float _interstitialCooldownSeconds = 240f;
         [SerializeField] private int _rewardAdDiscountPercent = 50;
-        [SerializeField] private float _offlineMinAwaySeconds;
-        [SerializeField] private float _offlineMaxAwaySeconds;
-        [SerializeField] private double _offlineIncomeRate;
         [SerializeField] private List<MilestoneReward> _milestoneRewards = new List<MilestoneReward>();
 
         public long StartCoins => _startCoins;
@@ -54,9 +51,6 @@ namespace _Project.Core.Economy
         public float RewardAdCooldownSeconds => _rewardAdCooldownSeconds;
         public float InterstitialCooldownSeconds => _interstitialCooldownSeconds;
         public int RewardAdDiscountPercent => _rewardAdDiscountPercent;
-        public float OfflineMinAwaySeconds => _offlineMinAwaySeconds;
-        public float OfflineMaxAwaySeconds => _offlineMaxAwaySeconds;
-        public double OfflineIncomeRate => _offlineIncomeRate;
         public IReadOnlyList<MilestoneReward> MilestoneRewards => _milestoneRewards;
     }
 }

@@ -15,7 +15,7 @@
 
 Лимиты взяты из сторонних инструкций по публикации, официальная справка их не называет: **перед подачей сверить прямо в консоли**. Отдельного поля «Как играть» в RuStore нет, управление описано внутри полного описания. Описание обязательно на русском, даже если интерфейс игры на английском. Модерация не любит кликбейт («лучший», «самый») и упоминания других магазинов, поэтому их в текстах нет; по той же причине из ключевых слов убран конкурент Merge Dinosaurs — поля ключевых слов в RuStore всё равно нет.
 
-Цифры сверены с конфигами 20.12.2026: 30 рангов, бонус за полную трассу 10%, турбо ×2 на 90 секунд с откатом 180 секунд, скидка за рекламу 50%, офлайн-доход 50% от дохода трассы, не больше чем за 4 часа отсутствия. Покупок в игре пока нет (отложены).
+Цифры сверены с конфигами 20.12.2026: 30 рангов, бонус за полную трассу 10%, турбо ×2 на 90 секунд с откатом 180 секунд, скидка за рекламу 50%. Офлайн-дохода нет (убран 21.12.2026, VEH-70), покупок в игре пока нет (отложены).
 
 ---
 
@@ -39,7 +39,7 @@
 
 На монеты покупайте коробки с техникой в магазине, а бесплатная коробка приходит по таймеру. Турбо ускоряет сразу весь автопарк, а касание машины даёт ей короткий рывок с огненным шлейфом. Иногда на круг выезжает золотой фургон инкассатора — успейте нажать на него, пока он не уехал.
 
-За слияния растёт уровень игрока: открываются новые полки, новые места на трассе и награды монетами. В каталоге собрана вся коллекция с силуэтами неоткрытых машин и подарками за достижение рангов. Пока вас нет, трасса продолжает работать и копит монеты, а прогресс сохраняется сам.
+За слияния растёт уровень игрока: открываются новые полки, новые места на трассе и награды монетами. В каталоге собрана вся коллекция с силуэтами неоткрытых машин и подарками за достижение рангов. Прогресс сохраняется сам, так что игру можно бросить на полуслове и вернуться к ней позже.
 
 Как играть
 
@@ -75,7 +75,7 @@ A ring track runs around the garage. Send a vehicle onto the road and it starts 
 
 Spend coins on boxes of vehicles in the shop, and a free box arrives on a timer. Turbo speeds up the whole fleet, while a tap on one car gives it a short dash with a fire trail. Sometimes a golden armored van joins the lap — tap it before it goes.
 
-Merging raises your player level, unlocking new shelves, new track places and coin rewards. The catalog holds the full collection, with silhouettes of vehicles you have not opened and gifts for reaching ranks. While you are away the track keeps working and saves up coins, and progress saves itself.
+Merging raises your player level, unlocking new shelves, new track places and coin rewards. The catalog holds the full collection, with silhouettes of vehicles you have not opened and gifts for reaching ranks. Progress saves itself, so you can quit mid-run and pick the game up later.
 
 How to play
 

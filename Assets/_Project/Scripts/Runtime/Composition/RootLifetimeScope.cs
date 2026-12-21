@@ -72,8 +72,6 @@ namespace _Project.Composition
             builder.Register<AudioService>(Lifetime.Singleton).As<IAudioService>();
             builder.Register<UnityRandomSource>(Lifetime.Singleton).As<IRandomSource>();
             builder.Register<TimeService>(Lifetime.Singleton).As<ITimeService>();
-            builder.Register<EloraClock>(Lifetime.Singleton).As<IClock>();
-            builder.RegisterEntryPoint<EloraPlatformPause>().As<IPlatformPause>();
             builder.Register<AvatarLoader>(Lifetime.Singleton).As<IAvatarLoader>();
         }
 

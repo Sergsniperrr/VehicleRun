@@ -57,8 +57,7 @@ namespace _Project.Editor.Balance
 
                     if (scenario.HasSessions && game.ActiveSeconds >= sessionEndSeconds)
                     {
-                        long offlineCoins = game.CollectOfflineIncome(scenario.SessionOfflineSeconds);
-                        stats.RecordOfflineIncome(offlineCoins, scenario.SessionOfflineSeconds);
+                        stats.RecordSession();
                         sessionEndSeconds += scenario.SessionActiveSeconds;
                     }
                 }

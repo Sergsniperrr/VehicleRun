@@ -84,21 +84,6 @@ namespace _Project.Editor.Balance
             ActiveSeconds += deltaTime;
         }
 
-        public long CollectOfflineIncome(float awaySeconds)
-        {
-            if (float.IsNaN(awaySeconds) || awaySeconds < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(awaySeconds));
-            }
-
-            double countedSeconds = Math.Min(awaySeconds, _economy.OfflineMaxAwaySeconds);
-            double incomePerSecond = DecorMultiplier * Income.CalculateIncomePerSecondWithoutTurbo();
-            double offlineIncome = Math.Floor(countedSeconds * _economy.OfflineIncomeRate * incomePerSecond);
-            Wallet.Add(offlineIncome);
-
-            return (long)offlineIncome;
-        }
-
         public void Dispose()
         {
             Roster.FinishCrossed -= OnFinishCrossed;

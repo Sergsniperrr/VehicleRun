@@ -37,8 +37,6 @@ namespace _Project.Editor.Balance
         public double CoinsWaitSeconds { get; private set; }
         public double BoxWaitSeconds { get; private set; }
         public int SessionCount { get; private set; }
-        public double OfflineSeconds { get; private set; }
-        public long OfflineCoins { get; private set; }
         public double ActiveSeconds { get; private set; }
         public long FinalCoins { get; private set; }
         public int FinalMaxRank { get; private set; }
@@ -61,11 +59,9 @@ namespace _Project.Editor.Balance
             }
         }
 
-        public void RecordOfflineIncome(long coins, float awaySeconds)
+        public void RecordSession()
         {
             SessionCount++;
-            OfflineSeconds += awaySeconds;
-            OfflineCoins += coins;
         }
 
         public void Complete()

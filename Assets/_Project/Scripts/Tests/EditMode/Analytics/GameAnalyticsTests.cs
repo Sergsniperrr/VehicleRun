@@ -36,9 +36,9 @@ namespace _Project.Tests.EditMode.Analytics
             _storage = new FakeProgressStorage();
             GameSaveValidator validator = new GameSaveValidator(_fixture.Vehicles, _fixture.Garage, _fixture.Track, new SaveLevelResolver(_fixture.Garage, _fixture.Track));
             ProgressLoader loader = new ProgressLoader(_storage, validator, _game.Restorer);
-            _scheduler = new SaveScheduler(_storage, _game.Factory, _game.Garage, _game.Roster, _game.Turbo, _game.Milestones, _game.Level, _game.News, _game.Tutorial, _game.Offline, _game.TimeService);
+            _scheduler = new SaveScheduler(_storage, _game.Factory, _game.Garage, _game.Roster, _game.Turbo, _game.Milestones, _game.Level, _game.News, _game.Tutorial, _game.TimeService);
             NewGameSetup newGameSetup = new NewGameSetup(_fixture.Economy, _fixture.Vehicles, _game.Garage, _game.Progress, _game.InstanceIds);
-            _session = new GameSession(loader, _scheduler, newGameSetup, _game.Tutorial, _game.Offline);
+            _session = new GameSession(loader, _scheduler, newGameSetup, _game.Tutorial);
             _advertising = new FakeAdvertisingService();
             _ads = new AdPresenter(_advertising, _fixture.Economy);
             _analytics = new RecordingAnalytics();
@@ -51,8 +51,7 @@ namespace _Project.Tests.EditMode.Analytics
                 _game.Wallet,
                 _game.TimeService,
                 _game.Delivery,
-                _ads,
-                _game.Offline);
+                _ads);
         }
 
         [TearDown]

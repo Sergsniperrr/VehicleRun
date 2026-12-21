@@ -5,7 +5,6 @@ using _Project.Features.Boxes;
 using _Project.Features.Economy;
 using _Project.Features.Garage;
 using _Project.Features.Instances;
-using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Track;
 using _Project.Features.Turbo;
@@ -30,7 +29,6 @@ namespace _Project.Features.Save
         private readonly SaveLevelResolver _levels;
         private readonly CatalogNews _catalogNews;
         private readonly TutorialService _tutorial;
-        private readonly OfflineIncome _offline;
 
         public GameStateRestorer(
             VehicleCatalogConfig catalog,
@@ -46,8 +44,7 @@ namespace _Project.Features.Save
             PlayerLevel playerLevel,
             SaveLevelResolver levels,
             CatalogNews catalogNews,
-            TutorialService tutorial,
-            OfflineIncome offline)
+            TutorialService tutorial)
         {
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _instanceIds = instanceIds ?? throw new ArgumentNullException(nameof(instanceIds));
@@ -63,7 +60,6 @@ namespace _Project.Features.Save
             _levels = levels ?? throw new ArgumentNullException(nameof(levels));
             _catalogNews = catalogNews ?? throw new ArgumentNullException(nameof(catalogNews));
             _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
-            _offline = offline ?? throw new ArgumentNullException(nameof(offline));
         }
 
         public void Restore(GameSave save)
@@ -103,7 +99,6 @@ namespace _Project.Features.Save
             _milestones.RestoreClaimed(save.ClaimedMilestoneRanks);
             _catalogNews.Restore(save.CatalogSeenRank);
             _tutorial.Restore(save.TutorialStep);
-            _offline.Restore(save.LastActiveUnixSeconds, save.PendingOfflineCoins, save.PendingOfflineRewardId);
         }
 
         private VehicleDefinition GetDefinition(string vehicleId)

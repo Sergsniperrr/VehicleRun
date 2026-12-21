@@ -41,9 +41,6 @@ namespace _Project.Tests.EditMode.Configs
         private const float RewardAdCooldownSeconds = 180f;
         private const float InterstitialCooldownSeconds = 180f;
         private const int RewardAdDiscountPercent = 50;
-        private const float OfflineMinAwaySeconds = 60f;
-        private const float OfflineMaxAwaySeconds = 14400f;
-        private const double OfflineIncomeRate = 0.5;
         private const int GarageColumns = 3;
         private const int GarageRows = 5;
         private const int GarageInitialOpenSlots = 6;
@@ -208,9 +205,6 @@ namespace _Project.Tests.EditMode.Configs
             economy.FindProperty("_rewardAdCooldownSeconds").floatValue = RewardAdCooldownSeconds;
             economy.FindProperty("_interstitialCooldownSeconds").floatValue = InterstitialCooldownSeconds;
             economy.FindProperty("_rewardAdDiscountPercent").intValue = RewardAdDiscountPercent;
-            economy.FindProperty("_offlineMinAwaySeconds").floatValue = OfflineMinAwaySeconds;
-            economy.FindProperty("_offlineMaxAwaySeconds").floatValue = OfflineMaxAwaySeconds;
-            economy.FindProperty("_offlineIncomeRate").doubleValue = OfflineIncomeRate;
             FillMilestones(economy.FindProperty("_milestoneRewards"));
             economy.ApplyModifiedPropertiesWithoutUndo();
         }

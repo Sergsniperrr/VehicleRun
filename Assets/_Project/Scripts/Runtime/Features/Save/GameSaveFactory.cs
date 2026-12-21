@@ -6,7 +6,6 @@ using _Project.Features.Boxes;
 using _Project.Features.Economy;
 using _Project.Features.Garage;
 using _Project.Features.Instances;
-using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Track;
 using _Project.Features.Turbo;
@@ -30,7 +29,6 @@ namespace _Project.Features.Save
         private readonly PlayerLevel _playerLevel;
         private readonly CatalogNews _catalogNews;
         private readonly TutorialService _tutorial;
-        private readonly OfflineIncome _offline;
 
         public GameSaveFactory(
             GameConfig config,
@@ -45,8 +43,7 @@ namespace _Project.Features.Save
             CollectionMilestones milestones,
             PlayerLevel playerLevel,
             CatalogNews catalogNews,
-            TutorialService tutorial,
-            OfflineIncome offline)
+            TutorialService tutorial)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _instanceIds = instanceIds ?? throw new ArgumentNullException(nameof(instanceIds));
@@ -61,7 +58,6 @@ namespace _Project.Features.Save
             _playerLevel = playerLevel ?? throw new ArgumentNullException(nameof(playerLevel));
             _catalogNews = catalogNews ?? throw new ArgumentNullException(nameof(catalogNews));
             _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
-            _offline = offline ?? throw new ArgumentNullException(nameof(offline));
         }
 
         public GameSave Create()
@@ -89,9 +85,6 @@ namespace _Project.Features.Save
                 CatalogSeenRank = _catalogNews.SeenRank,
                 TotalEarnedCoins = _wallet.TotalEarned,
                 TutorialStep = _tutorial.Step,
-                LastActiveUnixSeconds = _offline.CurrentUnixSeconds,
-                PendingOfflineCoins = _offline.PendingCoins,
-                PendingOfflineRewardId = _offline.PendingRewardId,
             };
         }
 

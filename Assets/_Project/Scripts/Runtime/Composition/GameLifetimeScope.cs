@@ -10,7 +10,6 @@ using _Project.Features.Economy;
 using _Project.Features.Garage;
 using _Project.Features.Instances;
 using _Project.Features.Leaderboards;
-using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Save;
 using _Project.Features.Session;
@@ -105,8 +104,6 @@ namespace _Project.Composition
             builder.Register<TutorialService>(Lifetime.Singleton).AsSelf().As<IDropRestriction>();
             builder.Register<GarageGestures>(Lifetime.Singleton);
             builder.Register<IncomeService>(Lifetime.Singleton);
-            builder.Register<OfflineIncome>(Lifetime.Singleton);
-            builder.RegisterEntryPoint<OfflinePauseWatcher>();
             builder.RegisterEntryPoint<EconomyTicker>();
             builder.RegisterEntryPoint<LeaderboardScoreSubmitter>().AsSelf();
             builder.RegisterEntryPoint<GameAnalytics>();

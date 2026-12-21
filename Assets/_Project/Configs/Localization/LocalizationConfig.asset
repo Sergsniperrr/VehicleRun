@@ -277,12 +277,3 @@ MonoBehaviour:
   - _key: popup.leaderboard.signIn
     _russian: "\u0412\u043E\u0439\u0442\u0438"
     _english: Sign in
-  - _key: popup.offline.title
-    _russian: "\u041F\u043E\u043A\u0430 \u0432\u0430\u0441 \u043D\u0435 \u0431\u044B\u043B\u043E"
-    _english: While you were away
-  - _key: popup.offline.claim
-    _russian: "\u0417\u0430\u0431\u0440\u0430\u0442\u044C"
-    _english: Collect
-  - _key: popup.offline.double
-    _russian: "\xD72 \u0437\u0430 \u0440\u0435\u043A\u043B\u0430\u043C\u0443"
-    _english: "\xD72 for an ad"
