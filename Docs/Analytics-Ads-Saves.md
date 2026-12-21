@@ -16,13 +16,14 @@ Elora SDK 1.7.2 (пакет `com.elora.sdk`), контейнер зависим�
 Assets/_Project/Scripts/Runtime/
 ├── Core/                          сборка _Project.Core, на Elora SDK НЕ ссылается
 │   ├── Advertising/IAdvertisingService.cs
-│   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs
+│   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs, IAnalyticsTracker.cs
 │   ├── Analytics/Events/GameReadyEvent.cs, GameplayStartedEvent.cs, GameplayStoppedEvent.cs
 │   ├── Purchasing/IPurchaseService.cs
 │   ├── Leaderboards/ILeaderboardService.cs, LeaderboardRow.cs, LeaderboardTable.cs
 │   ├── Save/IProgressStorage.cs, GameSave.cs и вложенные DTO
 │   └── Platform/IPlatformInitializer.cs
-├── Infrastructure/                сборка _Project.Infrastructure, ссылается на Elora.SDK
+├── Infrastructure/                сборка _Project.Infrastructure, ссылается на Elora.SDK и AppMetrica
+│   ├── Analytics/AppMetricaTracker.cs
 │   ├── EloraSdk/EloraAdvertisingService.cs
 │   ├── EloraSdk/EloraAnalyticsService.cs
 │   ├── EloraSdk/EloraPurchaseService.cs
@@ -59,11 +60,9 @@ Assets/_Project/Scripts/Runtime/
 | Канал | Через что | Что отправляет | Где работает |
 |---|---|---|---|
 | Elora SDK | `EloraSDK.GameEvents` | Ход игры: `GameReady`, `GameplayStarted`, `GameplayStopped` | Везде. В редакторе работает симуляция SDK |
-| Свои события | `Debug.Log` с префиксом `[Analytics]` | Любые свои цели с параметрами | Везде, но никуда не уходят: это заглушка |
+| Свои события | `IAnalyticsTracker` → AppMetrica, плюс строка в консоль с префиксом `[Analytics]` | Любые свои цели с параметрами | Уходят из Android-сборки. В редакторе пакет подставляет пустую реализацию, поэтому видна только строка в консоли |
 
-> ⚠️ **Второй канал сейчас заглушка.** При переходе на RuStore Яндекс.Метрика убрана: она работала через `YandexMetrica.jslib` и жила только в WebGL-сборке, на Android такой код не собирается. Систему аналитики для Android ещё не выбрали, поэтому свои события просто пишутся в консоль. Игровой код менять не придётся: сменится только то, что делает `EloraAnalyticsService` в `ReportDesignEvent`.
-
-Оба канала спрятаны за одним классом `EloraAnalyticsService`. Он реализует сразу два интерфейса: `IAnalyticsService` (его видит игровой код) и `IAnalyticsReporter` (через него события отправляют себя).
+Оба канала спрятаны за одним классом `EloraAnalyticsService`. Он реализует сразу два интерфейса: `IAnalyticsService` (его видит игровой код) и `IAnalyticsReporter` (через него события отправляют себя). Свои события он отдаёт трекеру `IAnalyticsTracker`, за которым стоит AppMetrica (раздел 2.5).
 
 ### 2.2 Как это работает
 
@@ -74,7 +73,7 @@ Assets/_Project/Scripts/Runtime/
                     ↓
               EloraAnalyticsService           ← сервис знает, КУДА отправить
                     ↓
-              EloraSDK.GameEvents | Debug.Log
+              EloraSDK.GameEvents | IAnalyticsTracker → AppMetrica
 ```
 
 Каждое событие это отдельный маленький класс. Данные передаются ему в конструкторе. Игровому коду не нужно знать ни названий событий, ни того, в какую систему они уходят.
@@ -182,28 +181,33 @@ _analytics.ReportEvent(new LevelCompletedEvent(_levelIndex, _session.CurrentDama
 
 ### 2.5 Куда уходят свои события
 
-Сейчас никуда: `EloraAnalyticsService.ReportDesignEvent` пишет строку в консоль.
+В AppMetrica. Между игрой и SDK Яндекса стоит маленький контракт `IAnalyticsTracker` (`Core/Analytics`) с реализацией `AppMetricaTracker` (`Infrastructure/Analytics`).
 
 ```csharp
-public void ReportDesignEvent(string eventName)
+public void ReportDesignEvent(string eventName, Dictionary<string, string> eventData)
 {
-    Debug.Log(LogPrefix + eventName);
+    Debug.Log(LogPrefix + eventName + " " + Describe(eventData));
+    _tracker.Track(eventName, eventData);
 }
 ```
 
 *Это фактический код проекта, а не пример.*
 
-**Что было.** До перехода на RuStore свои цели уходили в Яндекс.Метрику: класс `YandexMetrica` поднимал счётчик через `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib`, номер счётчика задавался на префабе `RootLifetimeScope`. На Android этот путь не работает — `[DllImport("__Internal")]` есть только в WebGL, — поэтому класс, jslib и поле на префабе убраны.
+**Пакет.** `io.appmetrica.analytics` 6.10.0 из OpenUPM (реестр уже был заведён ради рекламы). Нативные зависимости ставит External Dependency Manager: в `Assets/Plugins/Android/mainTemplate.gradle` он прописал `io.appmetrica.analytics:analytics:8.4.1` и `androidx.annotation`. Версию 8.0.0, которую тянул пакет рекламы Yandex Mobile Ads, он закомментировал сам — конфликта нет. Метаданные плагина в `AndroidManifest.xml` пакет добавляет при сборке, руками манифест править не нужно.
 
-**Что выбрать дальше.** Варианты для Android, ни один пока не принят:
+**Ключ приложения** лежит константой `ApiKey` в `AppMetricaTracker`: сгенерированный SDK файл с настройками в наши сборки не попадает, а ключ AppMetrica и так уходит в APK. Менять ключ — одна строка в этом классе.
 
-| Вариант | Чем платим |
-|---|---|
-| Пакет `com.elora.sdk.analytics` | Те же цели Метрики, счётчик хранится в конфигурации площадки. Модуль рассчитан на веб, применимость на Android надо проверять |
-| AppMetrica | Отдельный Android SDK Яндекса и свой адаптер в `Infrastructure` |
-| Оставить заглушку | Событий нет, но и работы нет |
+**Когда включается.** `AppMetricaTracker` зарегистрирован точкой входа в `RootLifetimeScope` и в `Start()` вызывает `AppMetrica.Activate(new AppMetricaConfig(ApiKey))`. Это происходит на сцене `Bootstrap`, то есть при запуске игры. Ждать Elora SDK не нужно: AppMetrica от него не зависит.
 
-Когда вариант выберут, меняется только тело `ReportDesignEvent`: игровой код и события в `Core/Analytics/Events` трогать не нужно.
+**Параметры события.** AppMetrica принимает их строкой JSON, поэтому `AppMetricaTracker` сам собирает `Dictionary<string, string>` в плоский JSON и экранирует кавычки, слеши и управляющие символы.
+
+**В редакторе ничего не отправляется.** Пакет выбирает реализацию по платформе: вне Android и iOS это пустая заглушка `AppMetricaDummy`, все вызовы молча проходят мимо. Поэтому проверять события нужно на Android-сборке, а в редакторе смотреть на строки `[Analytics]` в консоли.
+
+**Доход с рекламы.** Пакет Yandex Mobile Ads тянет адаптер `com.yandex.mobileads.appmetrica.adrevenue.adapter`, и AppMetrica умеет собирать доход от показов автоматически. Это не проверено на сборке: включение смотреть в окне `Assets › AppMetrica › Settings`.
+
+**Что было.** До перехода на RuStore свои цели уходили в Яндекс.Метрику: класс `YandexMetrica` поднимал счётчик через `Assets/_Project/Plugins/WebGL/YandexMetrica.jslib`, номер счётчика задавался на префабе `RootLifetimeScope`. На Android этот путь не работает — `[DllImport("__Internal")]` есть только в WebGL, — поэтому класс, jslib и поле на префабе убраны. Веб-Метрика и AppMetrica это разные системы: поле `Yandex Metrica Counter` в конфигурации площадки к AppMetrica отношения не имеет и оставлено пустым.
+
+**Чего ещё нет.** Самих игровых событий: в `Core/Analytics/Events` лежат только три события хода игры. Список целей из ГДД 22 с общими полями — остаток задачи 4.4.
 
 ---
 

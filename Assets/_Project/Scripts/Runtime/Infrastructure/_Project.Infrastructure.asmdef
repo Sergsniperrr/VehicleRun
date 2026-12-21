@@ -5,7 +5,8 @@
         "_Project.Core",
         "VContainer",
         "UniTask",
-        "Elora.SDK"
+        "Elora.SDK",
+        "AppMetrica"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

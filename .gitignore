@@ -121,3 +121,7 @@ InitTestScene*.unity*
 
 # Local build output
 /Builds/
+
+# Ключи подписи Android: в репозиторий не кладём
+*.keystore
+*.jks

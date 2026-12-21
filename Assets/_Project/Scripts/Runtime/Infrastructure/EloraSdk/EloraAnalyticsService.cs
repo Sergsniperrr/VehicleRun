@@ -11,6 +11,13 @@ namespace _Project.Infrastructure.EloraSdk
     {
         private const string LogPrefix = "[Analytics] ";
 
+        private readonly IAnalyticsTracker _tracker;
+
+        public EloraAnalyticsService(IAnalyticsTracker tracker)
+        {
+            _tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
+        }
+
         public void ReportEvent(IAnalyticsEvent analyticsEvent)
         {
             if (analyticsEvent == null)
@@ -24,11 +31,13 @@ namespace _Project.Infrastructure.EloraSdk
         public void ReportDesignEvent(string eventName)
         {
             Debug.Log(LogPrefix + eventName);
+            _tracker.Track(eventName);
         }
 
         public void ReportDesignEvent(string eventName, Dictionary<string, string> eventData)
         {
             Debug.Log(LogPrefix + eventName + " " + Describe(eventData));
+            _tracker.Track(eventName, eventData);
         }
 
         public void ReportGameReady()

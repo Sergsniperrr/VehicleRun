@@ -11,7 +11,7 @@
 | [Docs/Configs.md](Docs/Configs.md) | игровые конфиги: `GameConfig`, машины, экономика, гараж, трасса, поля и значения, проверка конфигов |
 | [Docs/Gameplay.md](Docs/Gameplay.md) | игровая логика в `Features`: экземпляры, `GarageBoard`, команды, `FailureReason`, события |
 | [README.md](README.md) | стек, структура, сборки, композиция VContainer, запуск, сцены, новый проект из шаблона, типичные ошибки |
-| [Docs/Analytics-Ads-Saves.md](Docs/Analytics-Ads-Saves.md) | аналитика (сейчас заглушка с логом), реклама, покупки, сохранения `EloraSDK.Data` |
+| [Docs/Analytics-Ads-Saves.md](Docs/Analytics-Ads-Saves.md) | аналитика (AppMetrica за `IAnalyticsTracker`), реклама, покупки, сохранения `EloraSDK.Data` |
 | [Docs/Localization.md](Docs/Localization.md) | `LocalizationConfig`, ключи, `LocalizedText`, `ILocalizationService` |
 | [Docs/Audio.md](Docs/Audio.md) | `AudioService`, `AudioAsset`, микшер и громкость |
 | [Docs/StorePage.md](Docs/StorePage.md) | тексты страницы игры: название, описания, «Как играть», лимиты символов. Написаны под консоль Яндекс Игр, под RuStore ещё не переписаны |

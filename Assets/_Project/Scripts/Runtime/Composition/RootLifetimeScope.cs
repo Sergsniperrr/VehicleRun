@@ -11,6 +11,7 @@ using _Project.Core.Save;
 using _Project.Core.SceneManagement;
 using _Project.Core.StateMachine;
 using _Project.Core.Time;
+using _Project.Infrastructure.Analytics;
 using _Project.Infrastructure.Audio;
 using _Project.Infrastructure.EloraSdk;
 using _Project.Infrastructure.Leaderboards;
@@ -54,6 +55,7 @@ namespace _Project.Composition
         {
             builder.Register<EloraSdkInitializer>(Lifetime.Singleton).As<IPlatformInitializer>();
             builder.Register<EloraPlayerAccount>(Lifetime.Singleton).As<IPlayerAccount>();
+            builder.RegisterEntryPoint<AppMetricaTracker>().As<IAnalyticsTracker>();
             builder.Register<EloraAnalyticsService>(Lifetime.Singleton).As<IAnalyticsService>();
             builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
             builder.Register<EloraLeaderboardService>(Lifetime.Singleton).As<ILeaderboardService>();
