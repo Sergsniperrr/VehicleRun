@@ -72,9 +72,9 @@ namespace _Project.Features.Collector
 
         private void Place()
         {
-            Vector2 direction = _path.GetDirection(_collector.Distance);
+            _path.Locate(_collector.Distance, out Vector2 point, out Vector2 direction);
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - SpriteForwardAngle;
-            transform.localPosition = _path.GetPoint(_collector.Distance);
+            transform.localPosition = point;
             transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 

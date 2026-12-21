@@ -51,7 +51,7 @@ namespace _Project.Features.Track
             return Mathf.Abs(Mathf.Abs(point.x) - radius);
         }
 
-        private void Locate(float distanceFromStart, out Vector2 point, out Vector2 direction)
+        public void Locate(float distanceFromStart, out Vector2 point, out Vector2 direction)
         {
             float halfStraight = _config.StraightHalfLength;
             float radius = _config.TurnRadius;

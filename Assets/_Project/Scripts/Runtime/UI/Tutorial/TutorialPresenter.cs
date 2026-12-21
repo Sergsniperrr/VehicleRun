@@ -12,6 +12,7 @@ namespace _Project.UI.Tutorial
     public class TutorialPresenter : MonoBehaviour
     {
         private const int NoSlot = -1;
+        private const int NoStep = -1;
         private const string CaptionKeyPrefix = "tutorial.step";
         private const string OpenBoxCaptionSuffix = ".open";
         private const int UpgradeRank = 2;
@@ -29,7 +30,8 @@ namespace _Project.UI.Tutorial
         private GarageBoard _garage;
         private ILocalizationService _localization;
         private IFieldInputBlocker _inputBlocker;
-        private string _shownCaptionKey;
+        private int _shownCaptionStep = NoStep;
+        private bool _shownCaptionWaitsBox;
 
         private void Update()
         {
@@ -71,30 +73,32 @@ namespace _Project.UI.Tutorial
                 _view.Hide();
             }
 
-            _shownCaptionKey = null;
+            _shownCaptionStep = NoStep;
         }
 
         private void ShowCaption()
         {
-            string key = CaptionKey();
+            int step = _tutorial.Step;
+            bool waitsBox = _tutorial.IsPurchasedBoxWaiting;
 
-            if (_shownCaptionKey == key)
+            if (step == _shownCaptionStep && waitsBox == _shownCaptionWaitsBox)
             {
                 return;
             }
 
-            _shownCaptionKey = key;
-            _view.Show(_localization.Get(key), true);
+            _shownCaptionStep = step;
+            _shownCaptionWaitsBox = waitsBox;
+            _view.Show(_localization.Get(CaptionKey(step, waitsBox)), true);
         }
 
-        private string CaptionKey()
+        private string CaptionKey(int step, bool waitsBox)
         {
-            if (_tutorial.IsPurchasedBoxWaiting)
+            if (waitsBox)
             {
-                return CaptionKeyPrefix + _tutorial.Step + OpenBoxCaptionSuffix;
+                return CaptionKeyPrefix + step + OpenBoxCaptionSuffix;
             }
 
-            return CaptionKeyPrefix + _tutorial.Step;
+            return CaptionKeyPrefix + step;
         }
 
         private void ShowPointer()

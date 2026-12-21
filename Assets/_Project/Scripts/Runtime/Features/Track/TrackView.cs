@@ -39,7 +39,8 @@ namespace _Project.Features.Track
             {
                 TrackRunner runner = pair.Key;
                 TrackVehicleView view = pair.Value;
-                view.Place(_path.GetPoint(runner.Distance), _path.GetDirection(runner.Distance));
+                _path.Locate(runner.Distance, out Vector2 point, out Vector2 direction);
+                view.Place(point, direction);
                 view.ShowBoost(_turbo.IsRunnerBoosted(runner));
             }
         }
@@ -74,7 +75,8 @@ namespace _Project.Features.Track
         {
             TrackVehicleView view = _freeViews.Count > 0 ? _freeViews.Pop() : CreateView();
             view.Show(runner.Vehicle);
-            view.Place(_path.GetPoint(runner.Distance), _path.GetDirection(runner.Distance));
+            _path.Locate(runner.Distance, out Vector2 point, out Vector2 direction);
+            view.Place(point, direction);
             _vehicleViews.Add(runner, view);
         }
 

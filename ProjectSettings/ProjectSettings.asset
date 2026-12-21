@@ -11,7 +11,7 @@ PlayerSettings:
   defaultScreenOrientation: 4
   targetDevice: 2
   useOnDemandResources: 0
-  accelerometerFrequency: 60
+  accelerometerFrequency: 0
   companyName: Elora
   productName: "\u0421\u043B\u0438\u044F\u043D\u0438\u0435 \u043C\u0430\u0448\u0438\u043D"
   defaultCursor: {fileID: 0}
