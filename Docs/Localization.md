@@ -79,7 +79,7 @@ builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationS
 
 Оба текстовых поля многострочные, так что длинные описания и текст в несколько абзацев вставляются нормально.
 
-Сейчас в ассете 58 записей:
+Сейчас в ассете 73 записи (21.12.2026 ушли три ключа офлайн-дохода и шесть ключей лидерборда вместе с механиками):
 - имена 20 машин с ключами `vehicle.<id>.name` (см. [Configs.md](Configs.md));
 - тексты окна переработки:
   - `popup.recycle.title` — «Переработка»;
@@ -106,7 +106,6 @@ builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationS
 - окно настроек звука ([Gameplay.md](Gameplay.md), раздел 13): `popup.settings.music` — «Музыка» / «Music», `popup.settings.sfx` — «Эффекты» / «Effects»;
 - окно левелапа игрока ([Gameplay.md](Gameplay.md), раздел 13): `popup.levelup.title` — «Новый уровень!» / «Level up!», кнопка — `ui.common.claim`;
 - окно новой машины: `popup.newvehicle.title` — «Новая машина!» / «New vehicle!». Строки ранга и дохода в нём берутся из `ui.common.rank` и `popup.vehicle.income`, кнопка — `ui.common.ok`;
-- окно лидерборда ([Gameplay.md](Gameplay.md), раздел 13): `popup.leaderboard.title` — «Рейтинг» / «Leaderboard», `popup.leaderboard.loading` — «Загрузка…» / «Loading…», `popup.leaderboard.empty` — «Рейтинг пока пуст» / «No scores yet», `popup.leaderboard.anonymous` — «Игрок» / «Player» (имя игрока без имени);
 - подсказки обучения ([Gameplay.md](Gameplay.md), раздел 15а, задача 2.3): `tutorial.step1`…`tutorial.step9` — текст над подсветкой на каждом шаге; `tutorial.step5.open` — «Откройте купленную коробку» / «Open the box you bought» (вторая фаза шага 5, после покупки). `tutorial.step6` просит перетащить нижнюю машину первого ранга в зону удаления; `tutorial.step7` поясняет возможность удалять лишние машины и просит нажать «Нет»; `tutorial.step8` — «Нажмите на машину, чтобы временно ускорить её» / «Tap a vehicle to speed it up temporarily»; `tutorial.step9` — «Нажимайте на золотой фургон, пока он не исчезнет, чтобы заработать монеты» / «Tap the golden van until it disappears to earn coins». Ключ `tutorial.skip` («Пропустить» / «Skip») удалён 24.11.2026 вместе с кнопкой. Номер в ключе совпадает с `TutorialService.Step`, презентер строит ключ как `tutorial.step` + номер шага и добавляет `.open`, когда купленная коробка ждёт открытия.
 
 Остальные тексты добавляются по мере их появления в игре.

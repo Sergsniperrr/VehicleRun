@@ -25,9 +25,7 @@ MonoBehaviour:
     _platformIds: []
     _testPrice: 1
     _testCurrency: YAN
-  _leaderboards:
-  - _id: total_coins
-    _platformIds: []
+  _leaderboards: []
   _flags: []
   _useSimulationInEditor: 1
   _pauseTimeScale: 1

@@ -19,7 +19,6 @@ Assets/_Project/Scripts/Runtime/
 │   ├── Analytics/IAnalyticsService.cs, IAnalyticsReporter.cs, IAnalyticsEvent.cs, IAnalyticsTracker.cs, PlayerSnapshot.cs
 │   ├── Analytics/Events/ события хода игры и игровые события (раздел 2.6)
 │   ├── Purchasing/IPurchaseService.cs
-│   ├── Leaderboards/ILeaderboardService.cs, LeaderboardRow.cs, LeaderboardTable.cs
 │   ├── Save/IProgressStorage.cs, GameSave.cs и вложенные DTO
 │   └── Platform/IPlatformInitializer.cs
 ├── Infrastructure/                сборка _Project.Infrastructure, ссылается на Elora.SDK и AppMetrica
@@ -28,7 +27,6 @@ Assets/_Project/Scripts/Runtime/
 │   ├── EloraSdk/EloraAnalyticsService.cs
 │   ├── EloraSdk/EloraPurchaseService.cs
 │   ├── EloraSdk/EloraProgressStorage.cs
-│   ├── EloraSdk/EloraLeaderboardService.cs
 │   └── EloraSdk/EloraSdkInitializer.cs
 ├── Features/                      сборка _Project.Features
 │   └── Analytics/GameAnalytics.cs
@@ -398,43 +396,6 @@ private const string NoAdsOwnedKey = "no_ads.owned";
 Если понадобится второй товар, вынесите id товаров в настройку (ScriptableObject) и замените `BuyRemoveAds()` на `BuyProduct(string productId, Action onSuccess)`. Восстановление при этом тоже должно уметь выдавать любой товар, а не только `no_ads`. Расходуемые товары (монеты) начисляйте прибавлением к значению в `EloraSDK.Data`, а не присваиванием: SDK списывает такую покупку только после сохранения.
 
 ---
-
-## 3.5 Лидерборд
-
-> ⚠️ **На RuStore лидерборда нет, и с 21.12.2026 он выключен совсем** (указание владельца «лидерборд нужно отключить»): объект `Canvas/Hud/LeaderboardButton` в сцене `Game` выключен, а `LeaderboardScoreSubmitter` при `CanLoad = false` не зовёт `SetScore`. Чтобы вернуть лидерборд на площадке, где он есть, объект кнопки надо включить руками: на выключенном объекте `Start` не вызывается. Остальной код оставлен спящим: у мобильной площадки в Elora SDK нет провайдера лидербордов, и в Play Mode модуль сообщает `Leaderboards is Unsupported`, поэтому `CanLoad` возвращает `false`. Там же и вход в аккаунт: модуль `Player` на RuStore тоже `Unsupported`, поэтому `IPlayerAccount.IsSupported` равен `false` и окно не просит игрока войти. Ниже описано поведение на площадке, где лидерборд есть (Яндекс Игры) — оно вернётся, как только появится такая конфигурация.
-
-`Core/Leaderboards/ILeaderboardService.cs`:
-
-```csharp
-public interface ILeaderboardService
-{
-    bool CanLoad { get; }
-
-    void SubmitScore(long score);
-
-    UniTask<LeaderboardTable> LoadAsync(CancellationToken cancellationToken);
-}
-```
-
-*Это фактический код проекта, а не пример.*
-
-Реализация `Infrastructure/EloraSdk/EloraLeaderboardService.cs` над `EloraSDK.Leaderboards` (задача владельца VEH-19). Лидерборд один, по всего заработанным монетам (`Wallet.TotalEarned`), id `total_coins`. `SubmitScore` вызывает `SetScore`, `LoadAsync` оборачивает колбэк `Load` (`topCount = 3`, `aroundCount = 3`) в `UniTask` через `UniTaskCompletionSource`. Строки SDK (`LeaderboardEntry`, `LeaderboardPage`) переводятся в свои модели `Core` (`LeaderboardRow`, `LeaderboardTable`), чтобы игровой код не видел типы SDK. `CanLoad` отражает готовность модуля площадки: по нему прячется кнопка лидерборда, молчит `LeaderboardScoreSubmitter` и окно показывает «Рейтинг пока пуст». На площадке без лидерборда (`Load` вернёт пустую страницу) кнопка не показывается.
-
-**Что показывается: топ-3 и по три соседа игрока** (указание владельца 21.11.2026; до него — окно из 8 строк с игроком пятым). У площадки запрашиваются три лучших игрока и по три записи вокруг текущего. `SelectVisibleRows` оставляет строки с местом не ниже `TopCount = 3` и строки, чьё место отличается от места игрока не больше чем на `AroundCount = 3`; строки идут по месту. В общем случае это 10 строк: три лучших, три выше игрока, игрок (четвёртый снизу), три ниже. Если игрок близко к вершине, группы пересекаются и строк меньше (игрок на 2-м месте — пять строк: места 1–5); в конце таблицы ниже игрока строк меньше трёх. Между третьим местом и соседями игрока разделителя нет, разрыв виден по номерам мест. В редакторе-прототипе SDK отдаёт сплошной список: не больше трёх игроков выше (игрок четвёртый) и не больше трёх ниже, то есть до семи строк; разрыв мест и десять строк видны только на площадке. Число строк прототипа задаёт настройка симуляции SDK (`Elora SDK › Toolkit`, Simulation, Leaderboard entries above/below).
-
-**Аватар игрока.** У записи SDK есть `AvatarUrl` (фото игрока с площадки), оно проброшено в `LeaderboardRow.AvatarUrl`. Картинку по URL грузит `IAvatarLoader` (`Core/Leaderboards`) / `AvatarLoader` (`Infrastructure/Leaderboards`) через `UnityWebRequestTexture`, с кэшем по URL; пустой или сорвавшийся URL даёт запасной значок. В редакторе-прототипе URL пустые, поэтому всегда виден запасной значок (силуэт `PictoIcon_User`); реальные аватары появляются только в сборке на площадке.
-
-Счёт шлёт `LeaderboardScoreSubmitter` (`Features/Leaderboards`): раз в 30 секунд активного времени и при открытии окна, только если `TotalEarned` вырос. UI — `LeaderboardWindow` ([Gameplay.md](Gameplay.md), раздел 13).
-
-**Лидерборд объявлен** в окне Elora SDK, раздел Modules, Leaderboards: игровой id `total_coins`, без имени площадки. `LeaderboardsService.ResolvePlatformId` подменяет игровой id именем площадки, если оно задано, поэтому в коде остаётся нейтральный `total_coins`. Прежняя привязка к техническому имени Яндекса `MaxMoneyLeaders` (16.12.2026) при переходе на RuStore убрана: вернуть её нужно будет вместе с конфигурацией Яндекс Игр. У YouTube Playables лидерборд один и id ему не нужен. SDK генерирует класс `LeaderboardIds` в `Assets/Scripts/Generated/`, но он попадает в `Assembly-CSharp`, а наши сборки его не видят, поэтому id хранится константой в `EloraLeaderboardService`.
-
-Настройки лидерборда в консоли Яндекс Игр: название «Richest players», тип результата «Число», лучший результат — больше очков, точность 0. Переключатель «Основной лидерборд» выключен, то есть на карточке игры в каталоге лидерборд не показывается.
-
-**Счёт уходит только у авторизованного игрока.** `LeaderboardsService.SetScore` у неавторизованного складывает счёт в `_deferredScores` и отправляет его, когда игрок авторизуется (событие `Authorized`). Поэтому окно лидерборда просит игрока войти (16.12.2026, решение владельца).
-
-`IPlayerAccount` (`Core/Platform`) даёт три члена: `IsSupported`, `IsAuthorized` и `AuthorizeAsync`. Реализация `EloraPlayerAccount` (`Infrastructure/EloraSdk`) оборачивает `EloraSDK.Player`, колбэк `Authorize` превращается в `UniTask` через `UniTaskCompletionSource`. Регистрация — в `RootLifetimeScope.RegisterPlatform`.
-
-`LeaderboardWindow` при открытии проверяет `IsSupported && IsAuthorized == false`: если так, вместо таблицы показывается текст `popup.leaderboard.signInHint` и зелёная кнопка «Войти» (`SignInButton` в сцене, подпись по ключу `popup.leaderboard.signIn` через `LocalizedText`). Нажатие зовёт `AuthorizeAsync`, на время запроса кнопка недоступна. При успехе кнопка прячется, счёт отправляется и грузится таблица; при отказе окно остаётся с кнопкой, и игрок может попробовать снова. Там, где модуль игрока не поддерживается (`IsSupported == false`), запроса нет и таблица грузится сразу.
 
 ### 3.6 Баннер внизу экрана
 
