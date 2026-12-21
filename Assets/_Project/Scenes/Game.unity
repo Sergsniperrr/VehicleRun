@@ -11387,6 +11387,7 @@ GameObject:
   - component: {fileID: 584257237}
   - component: {fileID: 584257240}
   - component: {fileID: 584257241}
+  - component: {fileID: 584257242}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -11496,6 +11497,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c819b792e5f33445b169a92121739d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &584257242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 584257236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a42c6badc8807184d9425a98d6812a25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _minVisibleWidth: 10.8
+  _baseOrthographicSize: 9.6
 --- !u!1 &589158477
 GameObject:
   m_ObjectHideFlags: 0
@@ -13547,7 +13562,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 270.59998, y: -98.8501}
+  m_AnchoredPosition: {x: 270.5, y: -99}
   m_SizeDelta: {x: 231.2, y: 57.71}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &867197678

@@ -524,7 +524,8 @@ Assets/_Project/Scripts/Runtime/
 ```
 Game
 ├── Main Camera            ортографическая, size 9,6, depth −1, фон цветом песка, Physics2DRaycaster,
-│                          BannerSafeAreaView (поднимает кадр над баннером рекламы)
+│                          BannerSafeAreaView (поднимает кадр над баннером рекламы),
+│                          WorldWidthFitter (держит минимальную видимую ширину мира на узких экранах)
 ├── BackgroundCamera       depth −2, culling mask пустой, фон цветом песка: чистит полосу под кадром
 ├── GameLifetimeScope      Auto Inject: World, Canvas, Main Camera; поля Recycle Confirm Window и Vehicle Card Window
 ├── World
