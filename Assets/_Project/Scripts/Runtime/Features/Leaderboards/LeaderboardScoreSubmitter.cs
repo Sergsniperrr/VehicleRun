@@ -38,6 +38,12 @@ namespace _Project.Features.Leaderboards
         public void Submit()
         {
             _secondsSinceSubmit = 0;
+
+            if (_leaderboard.CanLoad == false)
+            {
+                return;
+            }
+
             long score = _wallet.TotalEarned;
 
             if (score == _submittedScore)
