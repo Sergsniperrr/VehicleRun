@@ -57,6 +57,6 @@ MonoBehaviour:
   _buildOutput: 0
   _buildPath: Builds
   _buildNamePattern: '{product}[{configuration}]-EloraSDK[{sdk}]'
-  _buildNumber: 1
+  _buildNumber: 3
   _developmentBuild: 0
   _openFolderAfterBuild: 1
