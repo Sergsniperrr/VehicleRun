@@ -109,7 +109,6 @@ namespace _Project.Composition
             builder.RegisterEntryPoint<OfflinePauseWatcher>();
             builder.RegisterEntryPoint<EconomyTicker>();
             builder.RegisterEntryPoint<LeaderboardScoreSubmitter>().AsSelf();
-            builder.Register<PlayerSnapshots>(Lifetime.Singleton);
             builder.RegisterEntryPoint<GameAnalytics>();
         }
 
@@ -147,7 +146,6 @@ namespace _Project.Composition
             builder.Register<UiSounds>(Lifetime.Singleton);
             builder.Register<WindowQueue>(Lifetime.Singleton).AsSelf().As<IFieldInputBlocker>();
             builder.RegisterEntryPoint<WindowGameplayReporter>();
-            builder.RegisterEntryPoint<WindowAnalytics>();
             builder.RegisterInstance(_recycleConfirmWindow).As<IRecycleConfirmation>();
             builder.RegisterInstance(_vehicleCardWindow).As<IVehicleCard>();
         }

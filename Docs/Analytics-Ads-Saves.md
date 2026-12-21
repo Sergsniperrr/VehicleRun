@@ -31,9 +31,9 @@ Assets/_Project/Scripts/Runtime/
 │   ├── EloraSdk/EloraLeaderboardService.cs
 │   └── EloraSdk/EloraSdkInitializer.cs
 ├── Features/                      сборка _Project.Features
-│   └── Analytics/GameAnalytics.cs, PlayerSnapshots.cs
+│   └── Analytics/GameAnalytics.cs
 ├── UI/                            сборка _Project.UI
-│   └── Windows/WindowAnalytics.cs, WindowGameplayReporter.cs
+│   └── Windows/WindowGameplayReporter.cs
 └── Composition/
     ├── RootLifetimeScope.cs       здесь регистрируются все сервисы
     ├── GameLifetimeScope.cs       здесь регистрируются сборщики событий
@@ -176,7 +176,7 @@ _analytics.ReportEvent(new LevelCompletedEvent(_levelIndex, _session.CurrentDama
 
 *Пример условный: в вашем проекте имена, параметры и логика могут отличаться.*
 
-Всё. Регистрировать событие в контейнере не нужно, оно создаётся обычным `new`. Если событию нужны общие поля (раздел 2.6), первым параметром берите `PlayerSnapshot` и начинайте `Report` со строки `Dictionary<string, string> data = _snapshot.ToData();`, а отправляйте событие из `GameAnalytics`, а не из игровой механики: механика поднимает обычное C#-событие, аналитика на него подписывается.
+Всё. Регистрировать событие в контейнере не нужно, оно создаётся обычным `new`. Если событию нужны общие поля (раздел 2.6), первым параметром берите `PlayerSnapshot` и начинайте `Report` со строки `Dictionary<string, string> data = _snapshot.ToData();`, а отправляйте событие из `GameAnalytics`, а не из игровой механики: механика поднимает обычное C#-событие, аналитика на него подписывается. Прежде чем добавлять событие, ответьте, какое решение вы примете по его данным: список держим коротким намеренно.
 
 > **А когда добавлять новый метод в `IAnalyticsReporter`?** Почти никогда. Свой метод нужен, только если событие должно уйти в особый метод SDK, как `GameplayStarted`, который площадка понимает по-своему. Обычные игровые события отправляйте через `ReportDesignEvent`, иначе интерфейс разрастётся до сотни методов.
 >
@@ -216,7 +216,7 @@ public void ReportDesignEvent(string eventName, Dictionary<string, string> event
 
 ### 2.6 Какие события шлёт игра
 
-Общие поля есть у каждого события: их кладёт `PlayerSnapshot` (`Core/Analytics`), а снимок делает `PlayerSnapshots` (`Features/Analytics`) в момент отправки.
+Событий намеренно мало: только то, по чему принимают решения. Общие поля есть у каждого: их кладёт `PlayerSnapshot` (`Core/Analytics`), а снимок делает `GameAnalytics` в момент отправки.
 
 | Поле | Что в нём |
 |---|---|
@@ -225,7 +225,7 @@ public void ReportDesignEvent(string eventName, Dictionary<string, string> event
 | `coins` | монеты в кошельке |
 | `minutes` | полные минуты с начала сессии |
 
-Почти все события собирает `GameAnalytics` (`Features/Analytics`): он подписан на игровые системы и создаёт классы событий из `Core/Analytics/Events`. Исключение — окна: их считает `WindowAnalytics` (`UI/Windows`), потому что очередь окон живёт в сборке `UI`.
+Все события собирает `GameAnalytics` (`Features/Analytics`): он подписан на игровые системы и создаёт классы событий из `Core/Analytics/Events`.
 
 | Событие | Когда | Свои поля |
 |---|---|---|
@@ -233,19 +233,14 @@ public void ReportDesignEvent(string eventName, Dictionary<string, string> event
 | `tutorial_1_send_to_track` … `tutorial_9_collector` | игрок вошёл в шаг обучения | `step` |
 | `tutorial_done` | обучение кончилось | `last_step`, `skipped` |
 | `rank_reached` | открыт новый ранг машины | `rank` |
-| `level_reached` | новый уровень игрока | — |
 | `box_bought` | коробка куплена за монеты | `rank`, `price`, `source` |
 | `box_buy_failed` | покупка отклонена | `rank`, `reason` (`not_enough_coins`, `no_free_slot`, `rank_locked`) |
-| `vehicle_recycled` | машина переработана | `rank` |
-| `turbo_started` | включено турбо | — |
-| `milestone_claimed` | забран кубок за ранг | `rank` |
-| `offline_shown` | посчитан офлайн-доход | `reward` |
 | `offline_claimed` | офлайн-доход забран | `reward` |
-| `ad_shown` | показана реклама | `format` (`rewarded`, `interstitial`), `placement` |
 | `ad_reward_earned` | награда за ролик выдана | `placement` |
-| `window_opened` | открыто окно | `window` (имя класса без суффикса `Window`, строчными) |
 
-`placement` у ревардов — это id награды из вызова `AdPresenter.ShowRewarded`, у интерстишела всегда `shop`: другого места показа в игре нет (раздел 3).
+`placement` — это id награды из вызова `AdPresenter.ShowRewarded`: `turbo`, `offline_double`, награда магазина.
+
+**Чего намеренно нет** (владелец попросил 21.12.2026 оставить только основное): уровней игрока, кубков, переработки, турбо, открытия окон, показа окна офлайн-дохода и самих показов рекламы. Уровень, ранг, монеты и минуты и так приходят в общих полях, а показы рекламы AppMetrica собирает сама через адаптер дохода от Yandex Mobile Ads. Вернуть любое из них — это класс события в `Core/Analytics/Events` и одна подписка в `GameAnalytics`; как было устроено, видно в коммите `a3be642`.
 
 ### 2.7 Воронка отвалов
 
@@ -253,7 +248,7 @@ public void ReportDesignEvent(string eventName, Dictionary<string, string> event
 
 Порядок шагов: отправить машину на трассу → открыть коробку → слить две машины → улучшить трассу → купить коробку → переработать машину → подтвердить переработку → тап по машине на трассе → собрать заряд коллектора. Дальше `tutorial_done`, где `skipped` отделяет «прошёл» от «пропустил», а `last_step` показывает, на каком шаге нажали «пропустить».
 
-После обучения воронка идёт по `rank_reached` с полем `rank`: это ответ на вопрос, до какого ранга игрок дожил. Сегменты по `max_rank`, `level` и `minutes` есть у любого события, поэтому отвал на конкретной покупке или рекламе тоже виден.
+После обучения воронка идёт по `rank_reached` с полем `rank`: это ответ на вопрос, до какого ранга игрок дожил. Сегменты по `max_rank`, `level` и `minutes` есть у любого события, поэтому отвал на конкретной покупке или награде за рекламу тоже виден.
 
 Чего в воронке пока нет: событий конца сессии (их шлёт сам SDK как `GameplayStopped`) и подсказок при бездействии (задача VEH-57) — когда они появятся, под них нужно отдельное событие.
 

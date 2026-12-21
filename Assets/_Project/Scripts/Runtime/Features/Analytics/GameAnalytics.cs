@@ -1,76 +1,69 @@
 using System;
 using _Project.Core.Analytics;
 using _Project.Core.Analytics.Events;
+using _Project.Core.Time;
 using _Project.Features.Ads;
 using _Project.Features.Boxes;
 using _Project.Features.Commands;
-using _Project.Features.Garage;
+using _Project.Features.Economy;
 using _Project.Features.Offline;
 using _Project.Features.Progression;
 using _Project.Features.Save;
 using _Project.Features.Session;
-using _Project.Features.Turbo;
 using _Project.Features.Tutorial;
-using _Project.Features.Vehicles;
 using VContainer.Unity;
 
 namespace _Project.Features.Analytics
 {
     public class GameAnalytics : IStartable, IDisposable
     {
-        private const string RewardedFormat = "rewarded";
-        private const string InterstitialFormat = "interstitial";
-        private const string InterstitialPlacement = "shop";
+        private const float SecondsInMinute = 60f;
         private const string UnknownStepName = "unknown";
 
         private readonly IAnalyticsService _analytics;
-        private readonly PlayerSnapshots _snapshots;
         private readonly GameSession _session;
         private readonly TutorialService _tutorial;
         private readonly RankProgress _progress;
         private readonly PlayerLevel _playerLevel;
+        private readonly Wallet _wallet;
+        private readonly ITimeService _time;
         private readonly BoxDelivery _delivery;
         private readonly AdPresenter _ads;
         private readonly OfflineIncome _offline;
-        private readonly CollectionMilestones _milestones;
-        private readonly TurboService _turbo;
-        private readonly GarageBoard _garage;
 
+        private float _startTime;
         private int _lastTutorialStep;
 
         public GameAnalytics(
             IAnalyticsService analytics,
-            PlayerSnapshots snapshots,
             GameSession session,
             TutorialService tutorial,
             RankProgress progress,
             PlayerLevel playerLevel,
+            Wallet wallet,
+            ITimeService time,
             BoxDelivery delivery,
             AdPresenter ads,
-            OfflineIncome offline,
-            CollectionMilestones milestones,
-            TurboService turbo,
-            GarageBoard garage)
+            OfflineIncome offline)
         {
             _analytics = analytics ?? throw new ArgumentNullException(nameof(analytics));
-            _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
             _playerLevel = playerLevel ?? throw new ArgumentNullException(nameof(playerLevel));
+            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _time = time ?? throw new ArgumentNullException(nameof(time));
             _delivery = delivery ?? throw new ArgumentNullException(nameof(delivery));
             _ads = ads ?? throw new ArgumentNullException(nameof(ads));
             _offline = offline ?? throw new ArgumentNullException(nameof(offline));
-            _milestones = milestones ?? throw new ArgumentNullException(nameof(milestones));
-            _turbo = turbo ?? throw new ArgumentNullException(nameof(turbo));
-            _garage = garage ?? throw new ArgumentNullException(nameof(garage));
         }
 
         public void Start()
         {
+            _startTime = _time.Time;
             _lastTutorialStep = _tutorial.Step;
 
-            Report(new GameStartedEvent(_snapshots.Take(), _session.IsNewGame, DescribeLoadOutcome()));
+            Report(new GameStartedEvent(Take(), _session.IsNewGame, DescribeLoadOutcome()));
 
             if (_tutorial.IsActive)
             {
@@ -79,34 +72,27 @@ namespace _Project.Features.Analytics
 
             _tutorial.StepChanged += OnTutorialStepChanged;
             _progress.RankUnlocked += OnRankUnlocked;
-            _playerLevel.LevelReached += OnLevelReached;
             _delivery.BoxBought += OnBoxBought;
             _delivery.PurchaseFailed += OnPurchaseFailed;
-            _ads.RewardedShown += OnRewardedShown;
             _ads.RewardEarned += OnRewardEarned;
-            _ads.InterstitialShown += OnInterstitialShown;
-            _offline.RewardReady += OnOfflineRewardReady;
             _offline.RewardClaimed += OnOfflineRewardClaimed;
-            _milestones.MilestoneClaimed += OnMilestoneClaimed;
-            _turbo.TurboStarted += OnTurboStarted;
-            _garage.VehicleRecycled += OnVehicleRecycled;
         }
 
         public void Dispose()
         {
             _tutorial.StepChanged -= OnTutorialStepChanged;
             _progress.RankUnlocked -= OnRankUnlocked;
-            _playerLevel.LevelReached -= OnLevelReached;
             _delivery.BoxBought -= OnBoxBought;
             _delivery.PurchaseFailed -= OnPurchaseFailed;
-            _ads.RewardedShown -= OnRewardedShown;
             _ads.RewardEarned -= OnRewardEarned;
-            _ads.InterstitialShown -= OnInterstitialShown;
-            _offline.RewardReady -= OnOfflineRewardReady;
             _offline.RewardClaimed -= OnOfflineRewardClaimed;
-            _milestones.MilestoneClaimed -= OnMilestoneClaimed;
-            _turbo.TurboStarted -= OnTurboStarted;
-            _garage.VehicleRecycled -= OnVehicleRecycled;
+        }
+
+        private PlayerSnapshot Take()
+        {
+            int minutes = (int)((_time.Time - _startTime) / SecondsInMinute);
+
+            return new PlayerSnapshot(_progress.MaxRank, _playerLevel.Level, _wallet.Coins, minutes);
         }
 
         private void Report(IAnalyticsEvent gameEvent)
@@ -116,7 +102,7 @@ namespace _Project.Features.Analytics
 
         private void ReportTutorialStep(int step)
         {
-            Report(new TutorialStepEvent(_snapshots.Take(), step, DescribeTutorialStep(step)));
+            Report(new TutorialStepEvent(Take(), step, DescribeTutorialStep(step)));
         }
 
         private string DescribeLoadOutcome()
@@ -211,67 +197,32 @@ namespace _Project.Features.Analytics
             }
 
             bool isSkipped = previousStep != TutorialService.CollectorStep;
-            Report(new TutorialFinishedEvent(_snapshots.Take(), previousStep, isSkipped));
+            Report(new TutorialFinishedEvent(Take(), previousStep, isSkipped));
         }
 
         private void OnRankUnlocked(int rank)
         {
-            Report(new RankReachedEvent(_snapshots.Take(), rank));
-        }
-
-        private void OnLevelReached(int level)
-        {
-            Report(new LevelReachedEvent(_snapshots.Take()));
+            Report(new RankReachedEvent(Take(), rank));
         }
 
         private void OnBoxBought(int rank, long price, BoxSource source)
         {
-            Report(new BoxBoughtEvent(_snapshots.Take(), rank, price, DescribeBoxSource(source)));
+            Report(new BoxBoughtEvent(Take(), rank, price, DescribeBoxSource(source)));
         }
 
         private void OnPurchaseFailed(int rank, FailureReason failureReason)
         {
-            Report(new BoxPurchaseFailedEvent(_snapshots.Take(), rank, DescribeFailure(failureReason)));
-        }
-
-        private void OnRewardedShown(string rewardId)
-        {
-            Report(new AdShownEvent(_snapshots.Take(), RewardedFormat, rewardId));
+            Report(new BoxPurchaseFailedEvent(Take(), rank, DescribeFailure(failureReason)));
         }
 
         private void OnRewardEarned(string rewardId)
         {
-            Report(new AdRewardEarnedEvent(_snapshots.Take(), rewardId));
-        }
-
-        private void OnInterstitialShown()
-        {
-            Report(new AdShownEvent(_snapshots.Take(), InterstitialFormat, InterstitialPlacement));
-        }
-
-        private void OnOfflineRewardReady()
-        {
-            Report(new OfflineRewardShownEvent(_snapshots.Take(), _offline.PendingCoins));
+            Report(new AdRewardEarnedEvent(Take(), rewardId));
         }
 
         private void OnOfflineRewardClaimed(long coins)
         {
-            Report(new OfflineRewardClaimedEvent(_snapshots.Take(), coins));
-        }
-
-        private void OnMilestoneClaimed(int rank)
-        {
-            Report(new MilestoneClaimedEvent(_snapshots.Take(), rank));
-        }
-
-        private void OnTurboStarted()
-        {
-            Report(new TurboStartedEvent(_snapshots.Take()));
-        }
-
-        private void OnVehicleRecycled(int slot, Vehicle vehicle)
-        {
-            Report(new VehicleRecycledEvent(_snapshots.Take(), vehicle.Rank));
+            Report(new OfflineRewardClaimedEvent(Take(), coins));
         }
     }
 }

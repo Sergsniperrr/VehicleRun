@@ -44,17 +44,15 @@ namespace _Project.Tests.EditMode.Analytics
             _analytics = new RecordingAnalytics();
             _reporter = new GameAnalytics(
                 _analytics,
-                new PlayerSnapshots(_game.Progress, _game.Level, _game.Wallet, _game.TimeService),
                 _session,
                 _game.Tutorial,
                 _game.Progress,
                 _game.Level,
+                _game.Wallet,
+                _game.TimeService,
                 _game.Delivery,
                 _ads,
-                _game.Offline,
-                _game.Milestones,
-                _game.Turbo,
-                _game.Garage);
+                _game.Offline);
         }
 
         [TearDown]
@@ -158,26 +156,23 @@ namespace _Project.Tests.EditMode.Analytics
         }
 
         [Test]
-        public void RewardedAdReportsShowAndReward()
+        public void EarnedAdRewardIsReportedWithPlacement()
         {
             _reporter.Start();
 
             _ads.ShowRewarded(TurboRewardId, null, null);
 
-            Assert.That(_analytics.GetData("ad_shown")["format"], Is.EqualTo("rewarded"));
-            Assert.That(_analytics.GetData("ad_shown")["placement"], Is.EqualTo(TurboRewardId));
             Assert.That(_analytics.GetData("ad_reward_earned")["placement"], Is.EqualTo(TurboRewardId));
         }
 
         [Test]
-        public void ClosedRewardedAdWithoutRewardReportsShowOnly()
+        public void ClosedRewardedAdWithoutRewardIsNotReported()
         {
             _advertising.GrantReward = false;
             _reporter.Start();
 
             _ads.ShowRewarded(TurboRewardId, null, null);
 
-            Assert.That(_analytics.Contains("ad_shown"), Is.True);
             Assert.That(_analytics.Contains("ad_reward_earned"), Is.False);
         }
 
