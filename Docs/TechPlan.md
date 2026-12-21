@@ -533,7 +533,8 @@ Game
 │   ├── Track              Road (TrackLand 10 × 16 единиц), Highlight (подсветка дорожки на drag, выключена), Vehicles (машины трассы),
 │   │                      Payouts (всплывающие выплаты), StartSign (табличка старта: Palm, Plate, Value «3/4»)
 │   ├── Garage             GarageView и GarageInputView; Slot_00 … Slot_14: префаб GarageSlot, сетка 3 × 5
-│   ├── RecycleZone        зона переработки: CircleCollider2D, Icon (Sell) и выключенная Highlight (Sell_Light)
+│   ├── RecycleZone        зона переработки: CircleCollider2D, Icon (Sell) и выключенная Highlight (Sell_Light);
+│                          ScreenBottomAnchor держит её у нижнего края кадра
 │   └── Effects
 ├── EventSystem            StandaloneInputModule
 └── Canvas                 Screen Space - Camera, Sorting Layer UI, Canvas Scaler 1080 × 1920, Expand

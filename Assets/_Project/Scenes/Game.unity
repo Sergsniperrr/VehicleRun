@@ -1155,6 +1155,7 @@ GameObject:
   - component: {fileID: 99998566}
   - component: {fileID: 99998567}
   - component: {fileID: 99998568}
+  - component: {fileID: 99998569}
   m_Layer: 0
   m_Name: RecycleZone
   m_TagString: Untagged
@@ -1171,7 +1172,7 @@ Transform:
   m_GameObject: {fileID: 99998565}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -9, z: 0}
+  m_LocalPosition: {x: 0, y: -8.490001, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1232,6 +1233,20 @@ MonoBehaviour:
   _degreesPerSecond: 160
   _snapAngle: 60
   _activeColor: {r: 1, g: 0.2509804, b: 0.27058825, a: 1}
+--- !u!114 &99998569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99998565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8b1effa1c4a9f24dafcd250ff6edc76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _camera: {fileID: 584257238}
+  _offsetFromBottom: 1.11
 --- !u!1 &111787601
 GameObject:
   m_ObjectHideFlags: 0
@@ -15423,9 +15438,9 @@ RectTransform:
   - {fileID: 1249874749}
   m_Father: {fileID: 2017924274}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -89.8, y: 431}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -89.8, y: -537.8}
   m_SizeDelta: {x: 320, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &991443446
@@ -30352,9 +30367,9 @@ RectTransform:
   - {fileID: 1198543957}
   m_Father: {fileID: 2017924274}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 165.4, y: 433}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 165.4, y: -537.8}
   m_SizeDelta: {x: 165, y: 154}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1741551488
