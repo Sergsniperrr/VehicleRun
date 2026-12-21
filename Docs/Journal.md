@@ -80,7 +80,7 @@
 - **Player Settings, Android:** `Scripting Backend` Mono2x → IL2CPP, `Target Architectures` ARMv7 → ARMv7 + ARM64 (RuStore не примет приложение без 64-битной поддержки), `Target API Level` Automatic → 34, `Managed Stripping Level` Disabled → Minimal. В редакторе установлены платформы android-34, 35 и 36, так что поднять уровень можно в любой момент.
 - **Почему 34, а не 35/36.** Официальная справка RuStore минимального `targetSdkVersion` не называет, вторичные источники говорят про 28 и выше. API 34 заведомо проходит и не тянет принудительный edge-to-edge Android 15, который пришлось бы чинить в вёрстке. Точное требование видно в консоли RuStore при загрузке — сверить перед первой подачей.
 - **Имя пакета:** `com.JTLSTUDIO.VehicleMerge` → `ru.elora.vehiclemerge`. `Product Name` (`VehicleMerge`) и `Company Name` (`JTL STUDIO`) пока от шаблона, финальное название игры — задача VEH-55.
-- **Рекламные блоки Yandex Mobile Ads** вместо демо, в `Assets/Settings/EloraSDK/Configurations/RuStore.asset`: интерстишел `R-M-20684484-2`, ревард `R-M-20684484-3`, баннер `R-M-20684484-1`.
+- **Рекламные блоки Yandex Mobile Ads** вместо демо, в `Assets/Settings/EloraSDK/Configurations/RuStore.asset`. Первый комплект `R-M-20684484-*` владелец заменил 21.12.2026 на `R-M-20703717-*`: интерстишел `R-M-20703717-2`, ревард `R-M-20703717-3`, баннер `R-M-20703717-1`.
 - **Стриппинг пресета SDK не мешает.** `PlayerSettingsPresetService` в `com.elora.sdk` держит `NamedBuildTarget.WebGL`, поэтому его `Stripping = High` к Android не применяется и Minimal в настройках останется. Сборки `_Project.*` всё равно защищает `Assets/_Project/link.xml`.
 - **Ключ AppMetrica** `9bc8f72b-5aa9-46c2-898a-0b79abaf5955` прислан владельцем для задачи VEH-62. Поле `Yandex Metrica Counter` в конфигурации RuStore — не он: это счётчик веб-Метрики, оставлен пустым. Пакет AppMetrica ещё не подключён.
 - **Проверка.** Компиляция и консоль чистые, `ProjectSettings.asset` изменился ровно в четырёх полях. Сборка не запускалась: это задача VEH-65.
@@ -630,6 +630,10 @@ Git:
 ---
 
 ## Хроника
+
+### 21.12.2026
+
+- Заменены ключи рекламы Yandex Mobile Ads: комплект `R-M-20684484-*` на `R-M-20703717-*` (владелец прислал новые блоки).
 
 ### 20.12.2026
 

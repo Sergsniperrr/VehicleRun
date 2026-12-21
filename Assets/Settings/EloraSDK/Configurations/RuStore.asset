@@ -100,9 +100,9 @@ MonoBehaviour:
     - rid: 15063700573519885
       type: {class: YandexMobileAdsProvider, ns: Elora.SDK.YandexAdsModule, asm: Elora.SDK.YandexMobileAds}
       data:
-        _interstitialAdUnitId: R-M-20684484-2
-        _rewardedAdUnitId: R-M-20684484-3
-        _bannerAdUnitId: R-M-20684484-1
+        _interstitialAdUnitId: R-M-20703717-2
+        _rewardedAdUnitId: R-M-20703717-3
+        _bannerAdUnitId: R-M-20703717-1
     - rid: 15063700573519887
       type: {class: RuStoreReviewProvider, ns: Elora.SDK.RuStoreModule, asm: Elora.SDK.RuStore}
       data: 
