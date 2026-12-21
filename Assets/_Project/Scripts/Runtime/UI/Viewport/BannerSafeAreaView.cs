@@ -10,17 +10,31 @@ namespace _Project.UI.Viewport
     {
         private IScreenBanner _banner;
         private Camera _camera;
-        private float _appliedHeight = -1f;
-        private int _appliedScreenHeight;
+
+        public event Action Changed;
 
         private void Awake()
         {
             _camera = GetComponent<Camera>();
         }
 
-        private void Update()
+        private void Start()
         {
+            if (_banner == null)
+            {
+                throw new InvalidOperationException(nameof(_banner));
+            }
+
+            _banner.Changed += OnBannerChanged;
             ApplyInset();
+        }
+
+        private void OnDestroy()
+        {
+            if (_banner != null)
+            {
+                _banner.Changed -= OnBannerChanged;
+            }
         }
 
         [Inject]
@@ -32,17 +46,14 @@ namespace _Project.UI.Viewport
         private void ApplyInset()
         {
             float height = _banner.HeightPixels;
-
-            if (Mathf.Approximately(height, _appliedHeight) && _appliedScreenHeight == Screen.height)
-            {
-                return;
-            }
-
-            _appliedHeight = height;
-            _appliedScreenHeight = Screen.height;
-
             float inset = Screen.height > 0 ? Mathf.Clamp01(height / Screen.height) : 0f;
             _camera.rect = new Rect(0f, inset, 1f, 1f - inset);
+            Changed?.Invoke();
+        }
+
+        private void OnBannerChanged()
+        {
+            ApplyInset();
         }
     }
 }

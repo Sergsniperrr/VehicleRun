@@ -6,38 +6,44 @@ namespace _Project.UI.Viewport
     public class ScreenBottomAnchor : MonoBehaviour
     {
         [SerializeField] private Camera _camera;
+        [SerializeField] private WorldWidthFitter _fitter;
         [SerializeField] private float _offsetFromBottom = 1.11f;
 
-        private float _appliedBottom;
-        private bool _hasApplied;
-
-        private void Awake()
+        private void Start()
         {
             if (_camera == null)
             {
                 throw new InvalidOperationException(nameof(_camera));
             }
+
+            if (_fitter == null)
+            {
+                throw new InvalidOperationException(nameof(_fitter));
+            }
+
+            _fitter.Changed += OnFitterChanged;
+            Apply();
         }
 
-        private void LateUpdate()
+        private void OnDestroy()
         {
-            Apply();
+            if (_fitter != null)
+            {
+                _fitter.Changed -= OnFitterChanged;
+            }
         }
 
         private void Apply()
         {
             float bottom = _camera.transform.position.y - _camera.orthographicSize;
-
-            if (_hasApplied && Mathf.Approximately(bottom, _appliedBottom))
-            {
-                return;
-            }
-
-            _appliedBottom = bottom;
-            _hasApplied = true;
             Vector3 position = transform.position;
             position.y = bottom + _offsetFromBottom;
             transform.position = position;
+        }
+
+        private void OnFitterChanged()
+        {
+            Apply();
         }
     }
 }

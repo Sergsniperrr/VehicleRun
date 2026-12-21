@@ -25,6 +25,8 @@ namespace _Project.Infrastructure.EloraSdk
             _metrics = metrics ?? throw new ArgumentNullException(nameof(metrics));
         }
 
+        public event Action Changed;
+
         public bool IsVisible { get; private set; }
 
         public float HeightPixels { get; private set; }
@@ -60,11 +62,13 @@ namespace _Project.Infrastructure.EloraSdk
             if (_purchases.AdsDisabled || EloraSDK.Ads.IsBannerSupported == false)
             {
                 Hide();
+                Changed?.Invoke();
 
                 return;
             }
 
             Show();
+            Changed?.Invoke();
         }
 
         private void Show()

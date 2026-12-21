@@ -1246,6 +1246,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _camera: {fileID: 584257238}
+  _fitter: {fileID: 584257242}
   _offsetFromBottom: 1.11
 --- !u!1 &111787601
 GameObject:
@@ -11524,6 +11525,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a42c6badc8807184d9425a98d6812a25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _safeArea: {fileID: 584257241}
   _minVisibleWidth: 10.8
   _baseOrthographicSize: 9.6
 --- !u!1 &589158477
