@@ -77,7 +77,7 @@ Material:
     - _Parallax: 0.02
     - _ShineAlpha: 0.5
     - _ShineLocation: 1
-    - _ShineWidth: 0.25
+    - _ShineWidth: 0.3
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _Speed: 2.5

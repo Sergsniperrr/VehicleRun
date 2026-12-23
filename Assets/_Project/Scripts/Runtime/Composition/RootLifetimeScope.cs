@@ -14,6 +14,7 @@ using _Project.Infrastructure.Analytics;
 using _Project.Infrastructure.Audio;
 using _Project.Infrastructure.EloraSdk;
 using _Project.Infrastructure.Randomness;
+using _Project.Infrastructure.Rendering;
 using _Project.Infrastructure.SceneManagement;
 using _Project.Infrastructure.StateMachine;
 using _Project.Infrastructure.Time;
@@ -69,6 +70,7 @@ namespace _Project.Composition
             builder.Register<UnityRandomSource>(Lifetime.Singleton).As<IRandomSource>();
             builder.Register<TimeService>(Lifetime.Singleton).As<ITimeService>();
             builder.RegisterEntryPoint<FrameRateLimiter>();
+            builder.RegisterEntryPoint<ShineEffectClock>();
         }
 
         private void RegisterStateMachine(IContainerBuilder builder)
