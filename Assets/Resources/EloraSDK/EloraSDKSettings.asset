@@ -16,7 +16,7 @@ MonoBehaviour:
   _initializationTimeoutSeconds: 15
   _autosaveDelaySeconds: 2
   _logLevel: 3
-  _defaultLanguage: 0
+  _defaultLanguage: 1
   _supportedLanguages: 0000000001000000
   _languageReplacements: []
   _products:
