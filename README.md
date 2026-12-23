@@ -44,7 +44,7 @@ Assets/
 │   ├── Audio/                         AudioMixers/AudioMixer.mixer (Master, Music, SFX), Music/ (музыка геймплея), VFX/ (звуки игры и GameSoundsConfig)
 │   ├── Configs/Game/                  GameConfig и конфиги машин, экономики, гаража, трассы, турбо и уровня игрока (Docs/Configs.md)
 │   ├── Configs/Localization/          LocalizationConfig.asset, таблица переводов
-│   ├── Fonts/                         Kabel_1.asset — шрифт игры; Nunito/, VAG Rundschrift/, Baloo/ — прежний шрифт и шрифты референса (Docs/Localization.md, раздел 1)
+│   ├── Fonts/                         Kabel_1.asset — шрифт игры; Nunito/, Baloo/ — прежний шрифт и шрифт референса (Docs/Localization.md, раздел 1)
 │   ├── Plugins/WebGL/                 YandexMetrica.jslib
 │   ├── Prefabs/                       RootLifetimeScope.prefab (корневой контейнер); Game/: GarageSlot, TrackVehicle, PayoutPopup; UI/: ShopRow, CatalogCard
 │   ├── Scenes/                        Bootstrap.unity, Loading.unity, Game.unity
@@ -126,6 +126,7 @@ protected override void Configure(IContainerBuilder builder)
 | `LoadingProgress` (сам класс) | `LoadingProgress` | Singleton | `RegisterServices` |
 | `IAudioService` | `AudioService` | Singleton | `RegisterServices` |
 | `ITimeService` | `TimeService` | Singleton | `RegisterServices` |
+| `FrameRateLimiter` (сам класс) | `FrameRateLimiter` | EntryPoint | `RegisterServices` |
 | `IRandomSource` | `UnityRandomSource` | Singleton | `RegisterServices` |
 | `YandexMetrica` (сам класс) | `YandexMetrica`, номер счётчика из поля `_yandexMetricaCounterId` | EntryPoint | `RegisterAnalytics` |
 | `IPlatformInitializer` | `EloraSdkInitializer` | Singleton | `RegisterPlatform` |
@@ -362,6 +363,8 @@ Play Mode запускайте со сцены `Bootstrap`, переключат
 | `ITimeService` | `TimeService` | ниже |
 
 `ITimeService` отдаёт `DeltaTime` и `Time` из `UnityEngine.Time`. Смысл обёртки в том, что игровая логика не зависит от статики Unity: в тестах сервис подменяется, а замедление времени делается в одном месте.
+
+Частоту кадров задаёт `FrameRateLimiter` (`Infrastructure/Time`) — entry point `RootLifetimeScope`, который в `Start` ставит `Application.targetFrameRate = 60`. Без этого Android рисует 30 кадров в секунду: по умолчанию `targetFrameRate` равен −1, и на мобильных платформах это фиксированные 30 кадров ради батареи. `QualitySettings.vSyncCount` на Android и iOS игнорируется, поэтому уровни качества не трогаем. В редакторе значение действует только на окно Game.
 
 `Time.timeScale`, `AudioListener.volume` и `AudioListener.pause` принадлежат Elora SDK: он останавливает игру на время рекламы, оплаты и паузы площадки, а потом возвращает значения игры. Прямая запись в них перезапишется при следующей паузе. Понадобится замедление или своё меню паузы, добавьте в `ITimeService` свойство `Scale` и реализуйте его через `EloraSDK.Time.Scale`; громкость и тишину меню так же через `EloraSDK.Audio.Volume` и `EloraSDK.Audio.Paused`.
 

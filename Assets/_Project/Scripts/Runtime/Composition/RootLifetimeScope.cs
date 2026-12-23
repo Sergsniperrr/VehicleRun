@@ -68,6 +68,7 @@ namespace _Project.Composition
             builder.Register<AudioService>(Lifetime.Singleton).As<IAudioService>();
             builder.Register<UnityRandomSource>(Lifetime.Singleton).As<IRandomSource>();
             builder.Register<TimeService>(Lifetime.Singleton).As<ITimeService>();
+            builder.RegisterEntryPoint<FrameRateLimiter>();
         }
 
         private void RegisterStateMachine(IContainerBuilder builder)

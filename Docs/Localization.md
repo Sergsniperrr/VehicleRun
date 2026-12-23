@@ -53,16 +53,15 @@ builder.Register<EloraLocalizationService>(Lifetime.Singleton).As<ILocalizationS
 
 Другая толщина делается той же командой с другим `wght`, от 200 до 1000.
 
-**Шрифты референса** (11.11.2026, указание владельца). Из выгрузки `D:\AndroidGames\Vehicle\Unpacked` взяты два шрифта интерфейса Merge Dinosaurs:
+**Шрифты референса** (11.11.2026, указание владельца). Из выгрузки `D:\AndroidGames\Vehicle\Unpacked` были взяты два шрифта интерфейса Merge Dinosaurs; 23.12.2026 по указанию владельца VAG Rundschrift D удалён (коммерческий, лицензии нет, в сценах не был назначен), остался один:
 
 | Шрифт | Где лежит | Что в нём | Лицензия |
 |---|---|---|---|
-| VAG Rundschrift D — основной шрифт интерфейса референса | `Assets/_Project/Fonts/VAG Rundschrift/`: `VAG-Rundschrift-D.ttf` и `VAG-Rundschrift-D SDF.asset` | латиница и цифры, кириллицы нет | коммерческий, URW (риск — [TechPlan.md](TechPlan.md), раздел 8) |
 | Baloo Regular — второй шрифт референса | `Assets/_Project/Fonts/Baloo/`: `Baloo-Regular.ttf`, `Baloo-Regular SDF.asset`, `Baloo - OFL.txt` | латиница, цифры и деванагари, кириллицы нет | SIL OFL 1.1, Ek Type |
 
-- **Кириллицы в обоих нет.** Поэтому у каждого Font Asset в `Fallback Font Assets` стоит `Nunito-ExtraBold SDF`: русские буквы рисуются шрифтом Nunito, латиница и цифры — своим. Цифры, монеты и английский текст выглядят как у референса, русский текст — нет.
+- **Кириллицы в нём нет.** Поэтому у Font Asset в `Fallback Font Assets` стоит `Nunito-ExtraBold SDF`: русские буквы рисуются шрифтом Nunito, латиница и цифры — своим. Цифры, монеты и английский текст выглядят как у референса, русский текст — нет.
 - **Font Asset** создан кодом (`TMP_FontAsset.CreateFontAsset`): режим Dynamic, выборка 90 pt, отступ 9, атлас 1024 × 1024, заранее добавлены ASCII и знаки `«»—–…•×°·’“”„` и неразрывный пробел. Знака `№` в шрифтах нет, он возьмётся из Nunito.
-- **В сцене они не назначены**: все тексты игры набраны `Kabel_1`. Назначить можно в компоненте `TextMeshProUGUI` или `TextMeshPro`.
+- **В сцене он не назначен**: все тексты игры набраны `Kabel_1`. Назначить можно в компоненте `TextMeshProUGUI` или `TextMeshPro`.
 - **Не взяты** три других шрифта выгрузки: `FZHei` (3 МБ, коммерческий), `GenJyuuGothic-P-Bold` (11,7 МБ) и `sjis_sp_setofont` (4,2 МБ). Это запасные шрифты референса для китайского и японского, игре с RU и EN они не нужны и утяжелили бы сборку на 19 МБ.
 
 ---
