@@ -2,6 +2,7 @@ using System;
 using _Project.Composition.Startup;
 using _Project.Core.Audio;
 using _Project.Core.Configs;
+using _Project.Core.Purchasing;
 using _Project.Features.Ads;
 using _Project.Features.Analytics;
 using _Project.Features.Boxes;
@@ -10,6 +11,7 @@ using _Project.Features.Economy;
 using _Project.Features.Garage;
 using _Project.Features.Instances;
 using _Project.Features.Progression;
+using _Project.Features.Purchasing;
 using _Project.Features.Save;
 using _Project.Features.Session;
 using _Project.Features.Settings;
@@ -34,6 +36,7 @@ namespace _Project.Composition
         [SerializeField] private GameConfig _gameConfig;
         [SerializeField] private AudioMixer _audioMixer;
         [SerializeField] private GameSoundsConfig _gameSounds;
+        [SerializeField] private IapCatalogConfig _iapCatalog;
         [SerializeField] private RecycleConfirmWindow _recycleConfirmWindow;
         [SerializeField] private VehicleCardWindow _vehicleCardWindow;
 
@@ -73,6 +76,11 @@ namespace _Project.Composition
                 throw new InvalidOperationException(nameof(_gameConfig));
             }
 
+            if (_iapCatalog == null)
+            {
+                throw new InvalidOperationException(nameof(_iapCatalog));
+            }
+
             builder.RegisterInstance(_gameConfig);
             builder.RegisterInstance(_gameConfig.Vehicles);
             builder.RegisterInstance(_gameConfig.Economy);
@@ -81,6 +89,7 @@ namespace _Project.Composition
             builder.RegisterInstance(_gameConfig.Turbo);
             builder.RegisterInstance(_gameConfig.PlayerLevel);
             builder.RegisterInstance(_gameConfig.Collector);
+            builder.RegisterInstance(_iapCatalog);
         }
 
         private void RegisterGameplay(IContainerBuilder builder)
@@ -96,6 +105,7 @@ namespace _Project.Composition
             builder.Register<BoxDelivery>(Lifetime.Singleton);
             builder.Register<ShopRewards>(Lifetime.Singleton);
             builder.Register<AdPresenter>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<SimulatedIapShop>().As<IIapShop>();
             builder.Register<TrackPath>(Lifetime.Singleton);
             builder.Register<TrackRoster>(Lifetime.Singleton);
             builder.Register<TurboService>(Lifetime.Singleton);

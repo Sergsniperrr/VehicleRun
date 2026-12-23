@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18f58b3d4177504aa7aa7b9f2f363ae, type: 3}
+  m_Name: IapCatalogConfig
+  m_EditorClassIdentifier: 
+  _products:
+  - _id: starter_pack
+    _kind: 0
+    _icon: {fileID: 21300000, guid: 957ccd02c1894302916c245c125ac751, type: 3}
+    _iconBackground: {fileID: 21300000, guid: beab8b166e0146ad9e3039051d443e04, type: 3}
+    _titleKey: iap.starter_pack.title
+    _descriptionKey: iap.starter_pack.description
+    _badgeKey: iap.badge.best
+    _simulatedPrice: "399 \u0440\u0443\u0431."
+  - _id: no_ads
+    _kind: 0
+    _icon: {fileID: 21300000, guid: 0c892d8307864e74980ee216a29b3003, type: 3}
+    _iconBackground: {fileID: 21300000, guid: b20be2510b3645f3b1e103320eeb52cb, type: 3}
+    _titleKey: iap.no_ads.title
+    _descriptionKey: iap.no_ads.description
+    _badgeKey: 
+    _simulatedPrice: "299 \u0440\u0443\u0431."
+  - _id: turbo_no_ads
+    _kind: 0
+    _icon: {fileID: 21300000, guid: d57aec09dcf5475fabdf31174c2287cd, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 4e544fe34f0f4999a1dea4b5c3cfe31c, type: 3}
+    _titleKey: iap.turbo_no_ads.title
+    _descriptionKey: iap.turbo_no_ads.description
+    _badgeKey: 
+    _simulatedPrice: "199 \u0440\u0443\u0431."
+  - _id: income_x2
+    _kind: 0
+    _icon: {fileID: 21300000, guid: 3f397989eda24483a38c916fce291d70, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 5d564dcf68bf4b309921e9725a30239c, type: 3}
+    _titleKey: iap.income_x2.title
+    _descriptionKey: iap.income_x2.description
+    _badgeKey: iap.badge.popular
+    _simulatedPrice: "599 \u0440\u0443\u0431."
+  - _id: free_box_x2
+    _kind: 0
+    _icon: {fileID: 21300000, guid: 346f67e4ae1545a7980c4068439135e0, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 02fed4ca63414a6baaa906dcb211728b, type: 3}
+    _titleKey: iap.free_box_x2.title
+    _descriptionKey: iap.free_box_x2.description
+    _badgeKey: 
+    _simulatedPrice: "249 \u0440\u0443\u0431."
+  - _id: coins_small
+    _kind: 1
+    _icon: {fileID: 21300000, guid: 02971aa7ba4e4c4bbf40324b1da53728, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 36b653b4531c4957a2c90c3e37da6dda, type: 3}
+    _titleKey: iap.coins_small.title
+    _descriptionKey: iap.coins_small.description
+    _badgeKey: 
+    _simulatedPrice: "99 \u0440\u0443\u0431."
+  - _id: coins_medium
+    _kind: 1
+    _icon: {fileID: 21300000, guid: 06bfa383a91c4c8da1eae22f6eda9a2e, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 36b653b4531c4957a2c90c3e37da6dda, type: 3}
+    _titleKey: iap.coins_medium.title
+    _descriptionKey: iap.coins_medium.description
+    _badgeKey: 
+    _simulatedPrice: "299 \u0440\u0443\u0431."
+  - _id: coins_large
+    _kind: 1
+    _icon: {fileID: 21300000, guid: 73b8b5915120462d85b3e6e585454c1c, type: 3}
+    _iconBackground: {fileID: 21300000, guid: 36b653b4531c4957a2c90c3e37da6dda, type: 3}
+    _titleKey: iap.coins_large.title
+    _descriptionKey: iap.coins_large.description
+    _badgeKey: iap.badge.best
+    _simulatedPrice: "799 \u0440\u0443\u0431."

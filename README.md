@@ -42,11 +42,11 @@ Assets/
 ├── _Project/                          весь код и данные игры
 │   ├── Art/Placeholders/              ассеты из выгрузки референса, большая часть остаётся в игре (Docs/TechPlan.md, 3.3)
 │   ├── Audio/                         AudioMixers/AudioMixer.mixer (Master, Music, SFX), Music/ (музыка геймплея), VFX/ (звуки игры и GameSoundsConfig)
-│   ├── Configs/Game/                  GameConfig и конфиги машин, экономики, гаража, трассы, турбо и уровня игрока (Docs/Configs.md)
+│   ├── Configs/Game/                  GameConfig и конфиги машин, экономики, гаража, трассы, турбо и уровня игрока (Docs/Configs.md; IapCatalogConfig — витрина покупок)
 │   ├── Configs/Localization/          LocalizationConfig.asset, таблица переводов
 │   ├── Fonts/                         Kabel_1.asset — шрифт игры; Nunito/, Baloo/ — прежний шрифт и шрифт референса (Docs/Localization.md, раздел 1)
 │   ├── Plugins/WebGL/                 YandexMetrica.jslib
-│   ├── Prefabs/                       RootLifetimeScope.prefab (корневой контейнер); Game/: GarageSlot, TrackVehicle, PayoutPopup; UI/: ShopRow, CatalogCard
+│   ├── Prefabs/                       RootLifetimeScope.prefab (корневой контейнер); Game/: GarageSlot, TrackVehicle, PayoutPopup; UI/: ShopRow, CatalogCard, IapProductCard
 │   ├── Scenes/                        Bootstrap.unity, Loading.unity, Game.unity
 │   ├── Sprites/                       листы машин VehicleSideView и VehicleTopView (спрайты Vehicle_NN_Garage и Vehicle_NN_Track), коробка Box_Closed и Box_Open
 │   └── Scripts/
@@ -98,7 +98,7 @@ Assets/
 |---|---|---|
 | `RootLifetimeScope` | префаб `Assets/_Project/Prefabs/RootLifetimeScope.prefab` | все сервисы, автомат состояний и состояния |
 | `BootstrapLifetimeScope` | сцена `Bootstrap` | точку входа `Bootstrapper` |
-| `GameLifetimeScope` | сцена `Game` | `GameConfig` и его части, логику гаража, рангов, уровня игрока, экономики, трассы, турбо и инкассатора, правила жестов гаража, тик экономики, звуки игры и громкость, загрузку и запись сейва, новую игру, форматирование монет, очередь окон, окно подтверждения переработки и карточку машины, старт сцены `GameStartup` → `GameSession` ([Docs/Gameplay.md](Docs/Gameplay.md), разделы 13 и 14) |
+| `GameLifetimeScope` | сцена `Game` | `GameConfig` и его части, логику гаража, рангов, уровня игрока, экономики, трассы, турбо и инкассатора, правила жестов гаража, тик экономики, звуки игры и громкость, загрузку и запись сейва, новую игру, форматирование монет, очередь окон, окно подтверждения переработки и карточку машины, витрину покупок `IapCatalogConfig` с поддельным магазином `SimulatedIapShop`, старт сцены `GameStartup` → `GameSession` ([Docs/Gameplay.md](Docs/Gameplay.md), разделы 13 и 14) |
 
 Корневой контейнер указан в `Assets/Settings/VContainerSettings.asset`. VContainer создаёт его один раз при старте, помечает `DontDestroyOnLoad` и делает родителем каждого `LifetimeScope` на сценах. Поле `Parent` у сценовых контейнеров оставляйте пустым: родитель приходит из настроек.
 
